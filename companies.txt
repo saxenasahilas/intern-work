@@ -1,6 +1,7 @@
 1kosmos
 26 miles capital
 6sense
+abbott
 accelya
 accenture
 accenture japan
@@ -12,6 +13,8 @@ acko general insurance
 acmegrade
 acorns
 activision
+adani
+aditya birla group
 adobe
 adp
 advantage club.ai
@@ -72,11 +75,14 @@ argo-ai
 arista-networks
 arm
 armorcode
+arthur d little
 asana
 ascend
 ascendion
+asian paints
 aspire
 aspora
+astrazeneca
 athenahealth
 atlas
 atlassian
@@ -88,6 +94,7 @@ auriga
 aurora
 autodesk
 avalara
+avendus
 avito
 avtaar skincare
 axa xl
@@ -98,13 +105,17 @@ axtria
 axxela
 bachhat
 baidu
+bain
 bain and co.
+bajaj finserv
 bajaj life
+bank of america
 bankofamerica-in
 barclays
 barco
 battery smart
 bcg
+bdo
 beatroute
 bending-spoons
 bill-com
@@ -128,6 +139,7 @@ boeing
 bolt
 bookingcom
 bosch -
+boston consulting group
 bot consulting
 box
 bp
@@ -136,6 +148,7 @@ braze
 bridgewater-associates
 bright money
 brillio
+britannia
 broadcom
 browserstack
 bt-group
@@ -171,10 +184,12 @@ chime
 chubb
 ciena
 cimpress
+cipla
 circle
 cisco
 citadel
 citi
+citibank
 citrix
 clari
 clarity
@@ -187,6 +202,7 @@ cloudera
 cloudflare
 clutter
 cme-group
+coca-cola
 cockroach-labs
 code-studio
 coditas
@@ -198,6 +214,7 @@ coinbase
 coindcx
 coinswitch
 coinswitch-kuber
+colgate-palmolive
 collegedunia
 comcast
 commvault
@@ -217,6 +234,7 @@ coveo
 coverfox insurance
 cred
 credgenics
+crisil
 criteo
 crowdstrike
 cruise-automation
@@ -227,6 +245,7 @@ cvent
 cyfuture
 cyntexa
 cyware
+dabur
 dailyhunt
 darwinbox
 darwix ai
@@ -262,6 +281,7 @@ doordash
 dotpe
 dp world
 dp-world
+dr reddys
 dr. reddy
 drawbridge
 dream11
@@ -294,6 +314,7 @@ ericsson
 ethos
 etsy
 eurofins
+evalueserve
 exavalu
 exl
 expedia
@@ -365,6 +386,7 @@ globallogic
 glovo
 gocomet
 godaddy
+godrej
 gojek
 gokwik
 goldman sachs
@@ -375,12 +397,14 @@ gopuff
 goto
 grab
 grammarly
+grant thornton
 grapevine tal
 graviton
 groupon
 groww
 grubhub
 gsa-capital
+gsk
 gsn-games
 gudiepoint
 guidepoint
@@ -393,6 +417,7 @@ hbo
 hbwsl
 hcl
 hcl tech
+hdfc bank
 headcount
 headout
 health access intiative
@@ -402,6 +427,7 @@ hevodata
 highradius
 highspot
 hilabs
+hindustan unilever
 hirepro
 hive
 honey
@@ -422,6 +448,7 @@ ibm
 ibwujb.fa.ocs.oraclecloud.com
 icici
 icici bank
+icra
 iit-bombay
 imc
 impact analystics
@@ -432,6 +459,7 @@ increff
 indeed
 indiamart (associate software en
 indika ai
+indusind bank
 info-edge
 informatica
 infosys
@@ -448,6 +476,7 @@ intervue.io
 intuit
 inventic.ai
 irage
+itc
 ivp
 ixigo
 ixl
@@ -457,6 +486,7 @@ jd
 jeavio
 jingchi
 jio
+johnson & johnson
 josh-technology
 joulestowatts pvt ltd
 jp morgan
@@ -470,6 +500,7 @@ k12 techno services pvt. ltd.
 kai nest
 kakao
 karat
+kearney
 kickdrum
 kickdrumtech
 kivi capital
@@ -478,6 +509,7 @@ kla
 kla-tencor
 kong
 kong inc
+kotak mahindra
 kotak-mahindra-bank
 kpmg
 kpmg india
@@ -489,6 +521,7 @@ larsen-toubro
 launched (business developme
 leap
 leap-motion
+lek consulting
 lendingkart
 lenskart
 lg-electronics
@@ -501,6 +534,7 @@ liveramp
 livspace
 logic fruit technologies
 logward
+loreal
 lowe
 lowe's india
 lti
@@ -514,6 +548,7 @@ lyft
 machine-zone
 machinezone
 maersk
+mahindra
 make my trip
 makemytrip
 manthaan h&w
@@ -521,6 +556,7 @@ mapbox
 maq software
 maq software 2.0
 maq-software
+marico
 marqeta
 mars
 marut air systems pvt. ltd.
@@ -556,9 +592,11 @@ mobileye
 mobisy
 moengage
 moloco
+mondelez
 moneylion
 moneyview
 mongodb
+morgan stanley
 morgan-stanley
 motive
 moveinsync
@@ -585,6 +623,7 @@ naver
 navi
 ncr
 nerdwallet
+nestle
 netapp
 netcracker-technology
 netease
@@ -604,9 +643,11 @@ nielsen
 nike
 nisg
 nokia
+nomura
 noon
 nordstrom
 notion
+novartis
 npci
 nuro
 nutanix
@@ -623,6 +664,7 @@ ofbusiness
 okta
 okx
 ola
+oliver wyman
 olx
 olyv smartcoin
 omnicard (associate software e
@@ -658,16 +700,20 @@ peepalco
 pega
 peloton
 people interactive
+pepsico
 perceptive analytics
 perfios software solution
 persistent-systems
+pfizer
 pharmeasy
 philips
 phonepe
 phonon
 pickrr
+pidilite
 pinnacle infotech
 pinterest
+piramal
 plaid
 playsimple
 plum
@@ -687,6 +733,7 @@ poynt
 practo
 probo
 procdna
+procter & gamble
 project44
 prosperr . io
 publicis sapient
@@ -715,11 +762,13 @@ rapidfort
 rapido
 razorpay
 rbc
+reckitt
 recrivio
 redbus
 reddit
 redfin
 reliance
+reliance industries
 reliance-retails
 remitly
 retailmenot
@@ -732,6 +781,7 @@ robinhood
 roblox
 rokt
 roku
+rpg group
 rubrik
 rumik
 sabre
@@ -742,8 +792,10 @@ samsara
 samsung
 samsung r&d
 sandisk
+sanofi
 sap
 sap labs
+sbi capital
 scale-ai
 scaler
 schlumberger
@@ -768,6 +820,7 @@ siemen
 siemens
 sig
 sigmoid
+simon-kucher
 simpplr
 singlestore
 siterecon
@@ -811,6 +864,7 @@ strava
 stripe
 success numbers
 sumologic
+sun pharma
 sunstone
 super money
 supermoney
@@ -826,6 +880,8 @@ talview
 tanium
 target
 tata 1mg
+tata administrative services
+tata consumer
 tata steel
 tavant
 tcs
@@ -889,6 +945,7 @@ ukg
 unbxd
 unify apps
 unifyapps
+unilever
 united breweries ltd.
 unity
 unstop
@@ -899,6 +956,7 @@ v-shesh
 valeo
 valuefy
 valve
+vedanta
 veeva
 veradigm
 verily
@@ -939,6 +997,7 @@ wise
 wish
 wissen
 wix
+wns
 workday
 workindia
 works-applications
@@ -952,6 +1011,7 @@ yahoo
 yandex
 yatra
 yelp
+yes bank
 yugabyte
 zadara
 zalando
@@ -961,6 +1021,7 @@ zemoso
 zendesk
 zenefits
 zepto
+zerodha
 zeta
 zeta-suite
 zillow
@@ -974,6 +1035,7 @@ zomato
 zoom
 zoox
 zopsmart
+zs associates
 zs-associates
 zscaler
 zulily

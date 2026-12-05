@@ -123,7 +123,7 @@ CONNECTORS = {
 
 GLOBAL_CONCURRENCY = 32
 PER_HOST_CONCURRENCY = 8
-USER_AGENT = f"intern-engine-india/2.0 (+https://github.com/{config.repo_slug()})"
+USER_AGENT = f"intern-engine-mba-india/2.0 (+https://github.com/{config.repo_slug()})"
 
 
 def _load_companies() -> list[dict]:
@@ -203,7 +203,8 @@ def _dedup(jobs: list) -> list:
 def _keep_matching(results, cfg, blocklist, existing=None):
     """Classify every fetched role. Returns the kept roles plus run counters."""
     cycles = config.cycles(cfg)
-    tech_only = cfg.get("role_scope", "tech") == "tech"
+    scope = config.role_scope(cfg)
+    rolling_label = config.rolling_label(cfg)
     restrict = config.restrict_region(cfg)
     wants_us = config.want_us(cfg)
     wants_canada = config.want_canada(cfg)
@@ -239,10 +240,18 @@ def _keep_matching(results, cfg, blocklist, existing=None):
         if allowlist and not quality.is_recognized(company["name"]):
             continue
         for job in jobs:
+            if quality.is_blocked(job.company, blocklist):
+                continue
             if not filters.is_internship(job.title):
                 continue
-            if tech_only and not filters.is_tech(job.title):
-                continue
+            if scope == "tech":
+                if not filters.is_tech(job.title):
+                    continue
+            else:
+                if not filters.is_mba(
+                    job.title, job.description or "", job.stipend or job.salary
+                ):
+                    continue
 
             season = filters.detect_season(job.title, cycles)
             inferred = False
@@ -253,18 +262,22 @@ def _keep_matching(results, cfg, blocklist, existing=None):
                     # rather than re-deciding on every run.
                     dropped_offcycle += 1
                     continue
-                prior = existing.get(job.id) or {}
-                prior_season = prior.get("season")
-                if prior_season in cycles:
-                    season = prior_season
-                    inferred = bool(prior.get("season_inferred"))
-                elif infer:
-                    season = filters.infer_season(
-                        job.title, job.posted_at, cycles, infer_age
-                    )
-                    inferred = season is not None
+                if scope == "mba" and filters.is_rolling_title(job.title):
+                    season = rolling_label
+                    inferred = False
+                else:
+                    prior = existing.get(job.id) or {}
+                    prior_season = prior.get("season")
+                    if prior_season in cycles or prior_season == rolling_label:
+                        season = prior_season
+                        inferred = bool(prior.get("season_inferred"))
+                    elif infer:
+                        season = filters.infer_season(
+                            job.title, job.posted_at, cycles, infer_age
+                        )
+                        inferred = season is not None
             if season is None:
-                season = "Term Unconfirmed"
+                season = rolling_label if scope == "mba" else "Term Unconfirmed"
                 inferred = True
 
             if restrict:
@@ -289,7 +302,7 @@ def _keep_matching(results, cfg, blocklist, existing=None):
 
             job.season = season
             job.season_inferred = inferred
-            job.category = filters.categorize(job.title)
+            job.category = filters.categorize(job.title, role_scope=scope)
             kept.append(job)
 
     return kept, succeeded, errors, errors_by_ats, dropped_no_year, dropped_offcycle
@@ -338,6 +351,24 @@ async def _enrich_stage(results, net: Net, workday_net: Net):
             if from_text:
                 job.season = from_text
                 job.season_inferred = False
+
+    # Post-enrichment anti-noise check (catches unpaid/telecalling/field-sales
+    # revealed only inside the full JD or extracted stipend) and US-only USD
+    # hourly remote postings that lack an India location.
+    if config.role_scope(cfg) == "mba":
+        wants_us = config.want_us(cfg)
+        kept = [
+            job
+            for job in kept
+            if not filters.is_noise(
+                job.title, job.description or "", job.stipend or job.salary
+            )
+            and (
+                wants_us
+                or filters.is_india(job.location)
+                or not (job.salary and "/hr" in job.salary and "$" in job.salary)
+            )
+        ]
 
     # Re-apply the age cutoff after enrichment.
     #
@@ -488,15 +519,24 @@ def run_update() -> tuple[dict, dict, list[str]]:
 
     health_data = health.load()
 
-    # The YC WaaS aggregator is not a company board, so it is injected as a
-    # virtual one rather than living in companies.json.
-    companies.append(
-        {
-            "name": "Y Combinator (Work at a Startup)",
-            "slug": "yc",
-            "ats": "yc_waas",
-        }
-    )
+    disabled_ats: set[str] = set()
+    if not config.include_interndoor(cfg):
+        disabled_ats.add("interndoor")
+    if not config.include_ypatodkar(cfg):
+        disabled_ats.add("ypatodkar")
+    if not config.internshala_enabled(cfg):
+        disabled_ats.add("internshala")
+    if disabled_ats:
+        companies = [c for c in companies if c.get("ats") not in disabled_ats]
+
+    if config.include_yc_waas(cfg):
+        companies.append(
+            {
+                "name": "Y Combinator (Work at a Startup)",
+                "slug": "yc",
+                "ats": "yc_waas",
+            }
+        )
 
     active, benched = health.partition(companies, health_data)
 

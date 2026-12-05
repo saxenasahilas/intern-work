@@ -1,5 +1,4 @@
 from __future__ import annotations
-from scrapling.fetchers import Fetcher
 from ..models import Job
 from ..net import Net
 import asyncio
@@ -16,6 +15,7 @@ async def fetch(company: dict, net: Net) -> list[Job]:
     def fetch_sync(query):
         url = f"https://www.google.com/about/careers/applications/jobs/results/?q={query}"
         try:
+            from scrapling.fetchers import Fetcher
             page = Fetcher.get(url, timeout=15)
             if page.status == 200:
                 return page

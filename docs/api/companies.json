@@ -1,5 +1,5 @@
 {
-  "total": 5987,
+  "total": 5991,
   "by_ats": {
     "workday": 1692,
     "greenhouse": 1331,
@@ -11,22 +11,20 @@
     "rippling": 114,
     "linkedin": 12,
     "breezy": 11,
-    "naukri": 10,
     "indeed": 9,
-    "internshala": 6,
+    "naukri": 9,
+    "unstop": 9,
+    "internshala": 7,
     "custom": 5,
-    "unstop": 5,
+    "wellfound": 3,
     "recruitee": 2,
     "amazon": 1,
     "bloomberg": 1,
     "bytedance": 1,
     "google": 1,
     "instahyre": 1,
-    "interndoor": 1,
     "eightfold": 1,
-    "uber": 1,
-    "ypatodkar": 1,
-    "wellfound": 1
+    "uber": 1
   },
   "companies": [
     {
@@ -15100,48 +15098,48 @@
       "ats": "greenhouse"
     },
     {
-      "name": "Indeed — Ai Intern",
-      "slug": "ai+intern",
+      "name": "Indeed — Business Analyst Intern",
+      "slug": "business+analyst+intern",
       "ats": "indeed"
     },
     {
-      "name": "Indeed — Backend Intern",
-      "slug": "backend+intern",
+      "name": "Indeed — Finance Intern",
+      "slug": "finance+intern",
       "ats": "indeed"
     },
     {
-      "name": "Indeed — Devops Intern",
-      "slug": "devops+intern",
+      "name": "Indeed — HR Intern",
+      "slug": "human+resources+intern",
       "ats": "indeed"
     },
     {
-      "name": "Indeed — Frontend Intern",
-      "slug": "frontend+intern",
+      "name": "Indeed — Management Trainee",
+      "slug": "management+trainee",
       "ats": "indeed"
     },
     {
-      "name": "Indeed — Java Intern",
-      "slug": "java+intern",
+      "name": "Indeed — Marketing Intern",
+      "slug": "marketing+intern",
       "ats": "indeed"
     },
     {
-      "name": "Indeed — Python Intern",
-      "slug": "python+intern",
+      "name": "Indeed — MBA Intern",
+      "slug": "mba+intern",
       "ats": "indeed"
     },
     {
-      "name": "Indeed — React Intern",
-      "slug": "react+intern",
+      "name": "Indeed — Product Management Intern",
+      "slug": "product+management+intern",
       "ats": "indeed"
     },
     {
-      "name": "Indeed — Sde Intern",
-      "slug": "sde+intern",
+      "name": "Indeed — Strategy Consulting Intern",
+      "slug": "strategy+consulting+intern",
       "ats": "indeed"
     },
     {
-      "name": "Indeed — Software Intern",
-      "slug": "software+intern",
+      "name": "Indeed — Supply Chain Operations Intern",
+      "slug": "operations+supply+chain+intern",
       "ats": "indeed"
     },
     {
@@ -15615,38 +15613,38 @@
       "site": "External_Careers"
     },
     {
-      "name": "InternDoor India Feed",
-      "slug": "india-feed",
-      "ats": "interndoor"
-    },
-    {
-      "name": "Internshala - Computer Science",
-      "slug": "computer-science-internship",
+      "name": "Internshala — Finance",
+      "slug": "finance-internship",
       "ats": "internshala"
     },
     {
-      "name": "Internshala - Data Science",
-      "slug": "data-science-internship",
+      "name": "Internshala — Human Resources",
+      "slug": "human-resources-internship",
       "ats": "internshala"
     },
     {
-      "name": "Internshala - Machine Learning",
-      "slug": "machine-learning-internship",
+      "name": "Internshala — Marketing",
+      "slug": "marketing-internship",
       "ats": "internshala"
     },
     {
-      "name": "Internshala - Mobile App",
-      "slug": "mobile-app-development-internship",
+      "name": "Internshala — MBA",
+      "slug": "mba-internship",
       "ats": "internshala"
     },
     {
-      "name": "Internshala - Python Development",
-      "slug": "python-development-internship",
+      "name": "Internshala — Operations",
+      "slug": "operations-internship",
       "ats": "internshala"
     },
     {
-      "name": "Internshala - Web Development",
-      "slug": "web-development-internship",
+      "name": "Internshala — Product Management",
+      "slug": "product-management-internship",
+      "ats": "internshala"
+    },
+    {
+      "name": "Internshala — Strategy & Consulting",
+      "slug": "strategy-internship",
       "ats": "internshala"
     },
     {
@@ -17551,63 +17549,63 @@
       "ats": "lever"
     },
     {
-      "name": "LinkedIn — Ai Intern",
-      "slug": "ai+intern",
+      "name": "LinkedIn — Business Analytics Intern",
+      "slug": "business+analyst+intern",
       "ats": "linkedin"
     },
     {
-      "name": "LinkedIn — Backend Intern",
-      "slug": "backend+intern",
+      "name": "LinkedIn — Consulting & Strategy Intern",
+      "slug": "consulting+intern",
       "ats": "linkedin"
     },
     {
-      "name": "LinkedIn — Data Science Intern India",
-      "slug": "data+science+intern",
+      "name": "LinkedIn — Finance Intern India",
+      "slug": "finance+intern",
       "ats": "linkedin"
     },
     {
-      "name": "LinkedIn — Devops Intern",
-      "slug": "devops+intern",
+      "name": "LinkedIn — Founder Office / Strategy Intern",
+      "slug": "strategy+intern",
       "ats": "linkedin"
     },
     {
-      "name": "LinkedIn — Frontend Intern",
-      "slug": "frontend+intern",
+      "name": "LinkedIn — HR & People Intern",
+      "slug": "human+resources+intern",
       "ats": "linkedin"
     },
     {
-      "name": "LinkedIn — Java Intern",
-      "slug": "java+intern",
+      "name": "LinkedIn — Management Trainee India",
+      "slug": "management+trainee",
       "ats": "linkedin"
     },
     {
-      "name": "LinkedIn — ML Intern India",
-      "slug": "machine+learning+intern",
+      "name": "LinkedIn — Marketing & Brand Intern",
+      "slug": "marketing+intern",
       "ats": "linkedin"
     },
     {
-      "name": "LinkedIn — Python Intern",
-      "slug": "python+intern",
+      "name": "LinkedIn — MBA Intern India",
+      "slug": "mba+intern",
       "ats": "linkedin"
     },
     {
-      "name": "LinkedIn — React Intern",
-      "slug": "react+intern",
+      "name": "LinkedIn — MBA Summer Intern India",
+      "slug": "mba+summer+intern",
       "ats": "linkedin"
     },
     {
-      "name": "LinkedIn — Sde Intern",
-      "slug": "sde+intern",
+      "name": "LinkedIn — Product Management Intern",
+      "slug": "product+manager+intern",
       "ats": "linkedin"
     },
     {
-      "name": "LinkedIn — Software Intern India",
-      "slug": "software+engineer+intern",
+      "name": "LinkedIn — Sales & Growth Intern",
+      "slug": "business+development+intern",
       "ats": "linkedin"
     },
     {
-      "name": "LinkedIn — SWE Intern India",
-      "slug": "swe+intern+india",
+      "name": "LinkedIn — Supply Chain & Ops Intern",
+      "slug": "supply+chain+intern",
       "ats": "linkedin"
     },
     {
@@ -20306,53 +20304,48 @@
       "ats": "greenhouse"
     },
     {
-      "name": "Naukri — Ai Intern",
-      "slug": "ai-intern",
+      "name": "Naukri — Business Analyst Intern",
+      "slug": "business-analyst-intern",
       "ats": "naukri"
     },
     {
-      "name": "Naukri — Backend Intern",
-      "slug": "backend-developer-internship",
+      "name": "Naukri — Consulting & Strategy Intern",
+      "slug": "strategy-consulting-intern",
       "ats": "naukri"
     },
     {
-      "name": "Naukri — Backend Intern",
-      "slug": "backend-intern",
+      "name": "Naukri — Finance Intern",
+      "slug": "finance-intern",
       "ats": "naukri"
     },
     {
-      "name": "Naukri — Devops Intern",
-      "slug": "devops-intern",
+      "name": "Naukri — HR Intern",
+      "slug": "hr-intern",
       "ats": "naukri"
     },
     {
-      "name": "Naukri — Frontend Intern",
-      "slug": "frontend-intern",
+      "name": "Naukri — Management Trainee",
+      "slug": "management-trainee",
       "ats": "naukri"
     },
     {
-      "name": "Naukri — Java Intern",
-      "slug": "java-intern",
+      "name": "Naukri — Marketing Intern",
+      "slug": "marketing-intern",
       "ats": "naukri"
     },
     {
-      "name": "Naukri — Python Intern",
-      "slug": "python-intern",
+      "name": "Naukri — MBA Summer Intern",
+      "slug": "mba-summer-intern",
       "ats": "naukri"
     },
     {
-      "name": "Naukri — React Intern",
-      "slug": "react-intern",
+      "name": "Naukri — Operations & Supply Chain Intern",
+      "slug": "supply-chain-operations-intern",
       "ats": "naukri"
     },
     {
-      "name": "Naukri — Sde Intern",
-      "slug": "sde-intern",
-      "ats": "naukri"
-    },
-    {
-      "name": "Naukri — Software Intern",
-      "slug": "software-internship",
+      "name": "Naukri — Product Management Intern",
+      "slug": "product-management-intern",
       "ats": "naukri"
     },
     {
@@ -31153,28 +31146,48 @@
       "ats": "smartrecruiters"
     },
     {
-      "name": "Unstop - Cybersecurity",
-      "slug": "cybersecurity",
+      "name": "Unstop — Business Analytics",
+      "slug": "business-analytics",
       "ats": "unstop"
     },
     {
-      "name": "Unstop - Data Science",
-      "slug": "data-science",
+      "name": "Unstop — Consulting & Strategy",
+      "slug": "consulting",
       "ats": "unstop"
     },
     {
-      "name": "Unstop - Machine Learning",
-      "slug": "machine-learning",
+      "name": "Unstop — Finance",
+      "slug": "finance",
       "ats": "unstop"
     },
     {
-      "name": "Unstop - Software Engineering",
-      "slug": "software-engineering",
+      "name": "Unstop — Human Resources",
+      "slug": "human-resources",
       "ats": "unstop"
     },
     {
-      "name": "Unstop - Web Development",
-      "slug": "web-development",
+      "name": "Unstop — Management",
+      "slug": "management",
+      "ats": "unstop"
+    },
+    {
+      "name": "Unstop — Marketing",
+      "slug": "marketing",
+      "ats": "unstop"
+    },
+    {
+      "name": "Unstop — MBA",
+      "slug": "mba",
+      "ats": "unstop"
+    },
+    {
+      "name": "Unstop — Operations & Supply Chain",
+      "slug": "supply-chain",
+      "ats": "unstop"
+    },
+    {
+      "name": "Unstop — Product Management",
+      "slug": "product-management",
       "ats": "unstop"
     },
     {
@@ -31557,11 +31570,6 @@
       "wd": "wd5",
       "site": "City_Of_Virginia_Beach_Careers",
       "host": "wd5.myworkdaysite.com"
-    },
-    {
-      "name": "VC Portfolio Remote Internships",
-      "slug": "remote-interns",
-      "ats": "ypatodkar"
     },
     {
       "name": "VCU Health",
@@ -32530,8 +32538,18 @@
       "site": "WeldCountyCareers"
     },
     {
-      "name": "Wellfound India",
-      "slug": "wellfound-india",
+      "name": "Wellfound India — Marketing",
+      "slug": "marketing",
+      "ats": "wellfound"
+    },
+    {
+      "name": "Wellfound India — Operations",
+      "slug": "operations",
+      "ats": "wellfound"
+    },
+    {
+      "name": "Wellfound India — Product Manager",
+      "slug": "product-manager",
       "ats": "wellfound"
     },
     {

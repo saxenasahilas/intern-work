@@ -15,55 +15,33 @@ import re
 # posting matches more than MAX_SKILLS. Languages first (the strongest filter
 # signal), then ML, then infra/web.
 _VOCAB: list[tuple[str, str]] = [
-    ("Python", r"python"),
-    ("Java", r"java(?!\s*script)"),
-    ("C++", r"c\+\+"),
-    ("C#", r"c#|c\-sharp"),
-    ("Go", r"golang|go\s+programming"),
-    ("Rust", r"rust"),
-    ("TypeScript", r"typescript"),
-    ("JavaScript", r"javascript|ecmascript"),
+    # --- MBA / Management / Strategy / Finance / Marketing / Ops ---
+    ("Financial Modeling", r"financial\s+model(?:ing|ling)|dcf|valuation"),
+    ("Excel", r"ms\s*excel|microsoft\s+excel|\bexcel\b|vlookup|pivot\s+tables?"),
+    ("PowerPoint", r"powerpoint|\bppt\b|pitch\s+decks?|executive\s+presentations?"),
     ("SQL", r"sql"),
-    ("Swift", r"swift(?:ui)?"),
-    ("Kotlin", r"kotlin"),
-    ("Scala", r"scala"),
-    ("MATLAB", r"matlab"),
-    ("PyTorch", r"pytorch|torch"),
-    ("TensorFlow", r"tensorflow"),
-    ("scikit-learn", r"scikit[\s-]?learn|sklearn"),
-    ("Pandas", r"pandas"),
+    ("Power BI", r"power\s*bi"),
+    ("Tableau", r"tableau"),
+    ("Python", r"python"),
+    ("Market Research", r"market\s+research|primary\s+research|secondary\s+research|consumer\s+insights"),
+    ("GTM Strategy", r"go[\s-]+to[\s-]+market|\bgtm\b|launch\s+strategy"),
+    ("P&L Management", r"p\s*&\s*l|profit\s+and\s+loss|unit\s+economics"),
+    ("Product Strategy", r"product\s+strategy|product\s+roadmap|wireframing|user\s+stories|jira"),
+    ("A/B Testing", r"a/b\s+testing|experimentation|conversion\s+rate|funnel\s+optimization"),
+    ("Brand Management", r"brand\s+(?:strategy|management|positioning|equity)|media\s+planning"),
+    ("Digital Marketing", r"performance\s+marketing|google\s+ads|meta\s+ads|seo|sem|google\s+analytics|ga4"),
+    ("B2B Sales", r"b2b\s+sales|enterprise\s+sales|account\s+management|lead\s+pipeline|salesforce|hubspot|\bcrm\b"),
+    ("Supply Chain", r"supply\s+chain|demand\s+planning|inventory\s+management|procurement|sap\s+(?:mm|sd|scm)"),
+    ("Six Sigma", r"six\s+sigma|lean\s+management|process\s+improvement|kaizen"),
+    ("HR Analytics", r"hr\s+analytics|hris|workday\s+hcm|talent\s+acquisition|compensation\s+&\s+benefits"),
+    ("M&A / Due Diligence", r"due\s+diligence|mergers\s+&\s+acquisitions|\bm&a\b|deal\s+advisory|bloomberg"),
+    ("SQL / BI", r"looker|qlik|metabase|data\s+visualization"),
+    # --- Technical skills retained for PM / Analytics roles ---
+    ("Java", r"java(?!\s*script)"),
     ("LLMs", r"llms?|large\s+language\s+models?|gen(?:erative)?\s*ai"),
-    ("Computer Vision", r"computer\s+vision|opencv"),
-    ("CUDA", r"cuda"),
-    ("React", r"react(?:\.?js)?(?:\s+native)?"),
-    ("Node.js", r"node\.?js"),
-    ("Angular", r"angular(?:js)?"),
-    ("Vue", r"vue(?:\.?js)?"),
-    ("Django", r"django"),
-    ("Flask", r"flask"),
-    ("Spring", r"spring\s+boot"),
-    (".NET", r"dotnet|asp\.net|\.net\s*(?:core|framework|\d)"),
-    ("GraphQL", r"graphql"),
     ("AWS", r"aws|amazon\s+web\s+services"),
     ("GCP", r"gcp|google\s+cloud"),
     ("Azure", r"azure"),
-    ("Kubernetes", r"kubernetes|k8s"),
-    ("Docker", r"docker"),
-    ("Terraform", r"terraform"),
-    ("Linux", r"linux|unix"),
-    ("Git", r"\bgit\b|github|gitlab"),
-    ("Spark", r"apache\s+spark|pyspark|spark\s*(?:sql|streaming)"),
-    ("Kafka", r"kafka"),
-    ("Hadoop", r"hadoop"),
-    ("Airflow", r"airflow"),
-    ("PostgreSQL", r"postgres(?:ql)?"),
-    ("MongoDB", r"mongodb|mongo"),
-    ("Redis", r"redis"),
-    ("Tableau", r"tableau"),
-    ("ROS", r"ros\s*2|robot\s+operating\s+system"),
-    ("Unity", r"unity\s*(?:3d|engine)"),
-    ("Unreal", r"unreal\s+engine"),
-    ("Verilog", r"(?:system)?verilog|vhdl"),
 ]
 
 _COMPILED = [
@@ -181,7 +159,7 @@ _CTC_LPA_RE = re.compile(
 )
 
 _DEGREE_RE = re.compile(
-    r"\b(B\.?Tech|M\.?Tech|B\.?E\.?|M\.?E\.?|B\.?S\.?|M\.?S\.?|Ph\.?D|Bachelor's|Master's)\b",
+    r"\b(MBA|PGDM|PGP|PGPM|MMS|B\.?Tech|M\.?Tech|B\.?E\.?|M\.?E\.?|B\.?S\.?|M\.?S\.?|Ph\.?D|Bachelor's|Master's)\b",
     re.IGNORECASE,
 )
 _EXP_RE = re.compile(r"(fresher|0-1\s*years?|1-2\s*years?|2\+?\s*years?)", re.IGNORECASE)
@@ -224,6 +202,10 @@ def extract_stipend(text: str | None) -> str | None:
 def extract_degree(text: str | None) -> str | None:
     if not text:
         return None
+    # Prefer MBA/PGDM when mentioned alongside undergraduate degrees
+    mba_m = re.search(r"\b(MBA|PGDM|PGP|PGPM|MMS)\b", text, re.IGNORECASE)
+    if mba_m:
+        return "MBA/PGDM"
     m = _DEGREE_RE.search(text)
     if m:
         d = m.group(1).lower().replace(".", "").replace("'", "")

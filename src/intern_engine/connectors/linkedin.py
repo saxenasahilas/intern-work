@@ -8,6 +8,7 @@ async pipeline is not blocked.
 from __future__ import annotations
 
 import asyncio
+import html as html_lib
 import re
 from concurrent.futures import ThreadPoolExecutor
 
@@ -44,7 +45,7 @@ _DATE_RE = re.compile(r'<time[^>]+datetime="([^"]+)"')
 
 
 def _scrape_page(url: str) -> str:
-    """Fetch one page using Scrapling's plain Fetcher (fast, low overhead)."""
+    """Fetch one page using Scrapling's plain Fetcher, falling back to httpx."""
     try:
         import os
 
@@ -55,8 +56,13 @@ def _scrape_page(url: str) -> str:
         resp = fetcher.get(url, headers=_HEADERS, timeout=20)
         return resp.content or ""
     except ImportError:
-        # Scrapling not installed — fall back gracefully (returns empty)
-        return ""
+        try:
+            import httpx
+
+            resp = httpx.get(url, headers=_HEADERS, timeout=20, follow_redirects=True)
+            return resp.text if resp.status_code == 200 else ""
+        except Exception:
+            return ""
     except Exception:
         return ""
 
@@ -71,13 +77,13 @@ def _parse_cards(html: str, keywords: str) -> list[Job]:
         job_id = jid_m.group(1)
 
         title_m = _TITLE_RE.search(card)
-        title = title_m.group(1).strip() if title_m else "Unknown Role"
+        title = html_lib.unescape(title_m.group(1).strip()) if title_m else "Unknown Role"
 
         comp_m = _COMPANY_RE.search(card)
-        company = comp_m.group(1).strip() if comp_m else "Unknown Company"
+        company = html_lib.unescape(comp_m.group(1).strip()) if comp_m else "Unknown Company"
 
         loc_m = _LOCATION_RE.search(card)
-        location = loc_m.group(1).strip() if loc_m else "India"
+        location = html_lib.unescape(loc_m.group(1).strip()) if loc_m else "India"
 
         date_m = _DATE_RE.search(card)
         posted_at = date_m.group(1) if date_m else None

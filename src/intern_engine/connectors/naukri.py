@@ -2,7 +2,7 @@
 
 Uses Naukri's internal search JSON API with browser-like headers.
 Scrapling's StealthyFetcher is used to bypass Cloudflare protection.
-Falls back to a plain request if Scrapling/Playwright is unavailable.
+Configured for MBA experience window (0–2 years).
 """
 
 from __future__ import annotations
@@ -12,16 +12,19 @@ import json
 import re
 from concurrent.futures import ThreadPoolExecutor
 
+import httpx
+
 from ..models import Job
 from ..net import Net
 
 _EXECUTOR = ThreadPoolExecutor(max_workers=1, thread_name_prefix="naukri")
 
-# Naukri's internal JSON search API
+# Naukri's internal JSON search API: experience=0..2 captures both freshers
+# and MBA candidates with up to 2 years of pre-MBA / early work experience.
 _API_URL = (
     "https://www.naukri.com/jobapi/v4/search"
     "?noOfResults=20&urlType=search_by_keyword&searchType=adv"
-    "&keyword={keyword}&location=india&experience=0&page={page}"
+    "&keyword={keyword}&location=india&experience=2&page={page}"
 )
 
 _HEADERS = {
@@ -38,10 +41,11 @@ _HEADERS = {
 }
 
 _MAX_PAGES = 3
+_EXP_MIN_RE = re.compile(r"(\d+)\s*(?:-|to)?\s*(\d+)?\s*(?:yrs?|years?)", re.I)
 
 
 def _scrape_page(url: str) -> dict:
-    """Fetch one page using Scrapling's StealthyFetcher to bypass Cloudflare."""
+    """Fetch one page using Scrapling's StealthyFetcher, else httpx."""
     try:
         import os
 
@@ -51,30 +55,49 @@ def _scrape_page(url: str) -> dict:
         fetcher = StealthyFetcher(auto_match=False, proxy=proxy) if proxy else StealthyFetcher(auto_match=False)
         resp = fetcher.get(url, headers=_HEADERS, timeout=30, stealth=True)
         text = resp.content or ""
-        # Strip BOM if present
         text = text.lstrip("\ufeff")
         return json.loads(text)
     except ImportError:
-        # Playwright / Scrapling not installed — skip gracefully
-        return {}
+        try:
+            resp = httpx.get(url, headers=_HEADERS, timeout=20, follow_redirects=True)
+            return resp.json() if resp.status_code == 200 else {}
+        except Exception:
+            return {}
     except Exception:
         return {}
 
 
+def _placeholder(job: dict, kind: str) -> str:
+    for p in job.get("placeholders", []):
+        if p.get("type") == kind:
+            return (p.get("label") or "").strip()
+    return ""
+
+
 def _location(job: dict) -> str:
-    places = job.get("placeholders", [])
-    for p in places:
-        if p.get("type") == "location":
-            return (p.get("label") or "").strip() or "India"
+    place = _placeholder(job, "location")
+    if place:
+        return place
     locs = job.get("locations", [])
     if locs:
         return ", ".join(str(loc) for loc in locs[:3])
     return "India"
 
 
+def _exp_ok(exp_text: str) -> bool:
+    """Keep roles accepting 0–2 years of experience."""
+    if not exp_text:
+        return True
+    m = _EXP_MIN_RE.search(exp_text)
+    if not m:
+        return True
+    min_yrs = int(m.group(1))
+    return min_yrs <= 2
+
+
 async def fetch(company: dict, net: Net) -> list[Job]:
-    """Search Naukri for internships matching the company slug as keyword."""
-    keyword = company.get("slug", "software").replace("-", "+")
+    """Search Naukri for MBA internships / MT roles matching the slug keyword."""
+    keyword = company.get("slug", "mba-summer-intern").replace("-", "+")
     jobs: list[Job] = []
     loop = asyncio.get_event_loop()
 
@@ -89,10 +112,14 @@ async def fetch(company: dict, net: Net) -> list[Job]:
             break
 
         for item in job_list:
+            exp = _placeholder(item, "experience")
+            if not _exp_ok(exp):
+                continue
             job_id = str(item.get("jobId", ""))
             title = (item.get("title") or "").strip()
             comp = (item.get("companyName") or "Unknown").strip()
             jd_url = item.get("jdURL") or f"https://www.naukri.com/job-listings-{job_id}"
+            sal = _placeholder(item, "salary") or None
 
             jobs.append(
                 Job(
@@ -104,6 +131,8 @@ async def fetch(company: dict, net: Net) -> list[Job]:
                     location=_location(item),
                     url=jd_url,
                     posted_at=item.get("footerPlaceholderLabel"),
+                    experience=exp or "0-2 Yrs",
+                    salary=sal if sal and "not disclosed" not in sal.lower() else None,
                 )
             )
 

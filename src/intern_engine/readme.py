@@ -1,4 +1,4 @@
-"""Renders README.md + data/internships.csv from the job store."""
+"""Renders README.md, data/internships.csv, and data/hiring_companies.csv from the job store."""
 
 from __future__ import annotations
 
@@ -10,7 +10,7 @@ import re
 from datetime import UTC, datetime, timedelta
 from html import escape
 
-from . import config, filters, paths, priority
+from . import compensation, config, filters, paths, priority
 
 # "Infosys Ltd." / "Infosys Limited" / "Infosys" should all match one line in
 # companies.txt. Everything that is not a letter or digit is noise for that
@@ -195,25 +195,21 @@ def _select(records: list[dict], cfg: dict, label: str) -> list[dict]:
     return scored[:limit]
 
 
-def _group(records: list[dict], cycles: list[str]) -> dict[str, list[dict]]:
-    """Bucket roles by cycle and whether they are remote.
-
-    `scope == "global"` roles are collected into one trailing section instead of
-    being interleaved by cycle. They come from boards outside the India scope,
-    so sorting them into "Summer 2027 (Remote)" alongside roles an Indian
-    applicant can actually take would overstate what is open to the reader.
-    """
+def _group(records: list[dict], cycles: list[str], rolling_label: str = "Rolling / Live Project") -> dict[str, list[dict]]:
+    """Bucket roles by cycle and whether they are remote."""
     sections: dict[str, list[dict]] = {}
     for cycle in cycles:
         sections[f"{cycle} (India)"] = []
         sections[f"{cycle} (Remote)"] = []
+    sections[f"{rolling_label} (India)"] = []
+    sections[f"{rolling_label} (Remote)"] = []
     sections[GLOBAL_SECTION] = []
 
     for job in records:
         if job.get("scope") == "global":
             sections[GLOBAL_SECTION].append(job)
             continue
-        season = job.get("season") or "Term Unconfirmed"
+        season = job.get("season") or rolling_label
         label = (
             f"{season} (Remote)"
             if filters.is_remote_or_hybrid(job.get("location", ""))
@@ -227,14 +223,10 @@ def _group(records: list[dict], cycles: list[str]) -> dict[str, list[dict]]:
 
 
 def generate(store_data: dict, stats: dict | None = None) -> dict:
-    """Render README.md and data/internships.csv.
-
-    `stats` is the last run's metrics. Optional so this stays callable on its
-    own (offline regeneration, tests); when absent the engine-summary line is
-    omitted rather than rendered with invented numbers.
-    """
+    """Render README.md, data/internships.csv, and data/hiring_companies.csv."""
     cfg = config.load_config()
     cycle_list = config.cycles(cfg)
+    rolling_label = config.rolling_label(cfg)
     repo = config.repo_slug()
     owner, _, name = repo.partition("/")
     if stats is None:
@@ -256,20 +248,20 @@ def generate(store_data: dict, stats: dict | None = None) -> dict:
             f"company_filter: {len(open_jobs)}/{before} roles match companies.txt"
         )
 
-    sections = _group(open_jobs, cycle_list)
-    # The global bucket is created up-front (so it exists even when empty, and
-    # can be capped like any other section) but must render LAST: a US-based
-    # role appearing before the India sections reads as if it outranked them.
+    sections = _group(open_jobs, cycle_list, rolling_label=rolling_label)
     sections[GLOBAL_SECTION] = sections.pop(GLOBAL_SECTION)
 
     lines = [
         '<div align="center">',
-        "  <h1>\U0001f1ee\U0001f1f3 India Tech Internships</h1>",
-        "  <p><strong>A self-updating engine tracking tech internships in India "
-        "so you don't have to.</strong></p>",
+        "  <h1>\U0001f1ee\U0001f1f3 India MBA Summer Internships — IIM Raipur PlaceCom</h1>",
+        "  <p><strong>Self-updating engine tracking MBA Summer Internships (SIP), "
+        "Management Trainee roles, and Live Projects across India.</strong></p>",
         "  <p>",
         f'    <a href="https://{owner.lower()}.github.io/{name}/">',
         '      <img src="https://img.shields.io/badge/Live_Dashboard-000000?style=for-the-badge&logo=github&logoColor=white" alt="Live Dashboard" />',
+        "    </a>",
+        f'    <a href="https://github.com/{repo}/blob/main/data/hiring_companies.csv">',
+        '      <img src="https://img.shields.io/badge/PlaceCom_Calling_DB-16a34a?style=for-the-badge" alt="Hiring Companies CSV" />',
         "    </a>",
         f'    <a href="https://{owner.lower()}.github.io/{name}/api/jobs.json">',
         '      <img src="https://img.shields.io/badge/JSON_API-007ACC?style=for-the-badge&logo=json&logoColor=white" alt="JSON API" />',
@@ -281,7 +273,7 @@ def generate(store_data: dict, stats: dict | None = None) -> dict:
         "  <p>",
         f'    <img src="https://img.shields.io/badge/Open%20Roles-{len(open_jobs)}-6366f1?style=for-the-badge" alt="Open Roles" />',
         f'    <img src="https://img.shields.io/badge/Companies-{_company_count()}-22c55e?style=for-the-badge" alt="Companies" />',
-        "    <img src=\"https://img.shields.io/badge/Updates-Hourly-3fb950?style=for-the-badge\" alt=\"Updates\" />",
+        "    <img src=\"https://img.shields.io/badge/Updates-Every_6h-3fb950?style=for-the-badge\" alt=\"Updates\" />",
         "  </p>",
         f"  <p><em>Last updated: {datetime.now(UTC).strftime('%b %d, %Y at %H:%M UTC')}</em></p>",
         "</div>",
@@ -362,8 +354,8 @@ def generate(store_data: dict, stats: dict | None = None) -> dict:
             r.get("location", ""),
             False,
             False,
-            True,
-            True,
+            config.want_india(cfg),
+            config.want_remote(cfg),
             source=r.get("source"),
         )
     ]
@@ -425,10 +417,13 @@ def generate(store_data: dict, stats: dict | None = None) -> dict:
             "",
             "## Scope",
             "",
-            "- **Roles:** Software Engineering, Data Science & Machine Learning "
-            "(and closely related technical internships)",
-            "- **Region:** India & remote",
-            f"- **Cycles:** {', '.join(cycle_list)}",
+            "- **Roles:** MBA Summer Internships, Management Trainees & Live Projects across 9 domains "
+            "(Consulting & Strategy, Finance & Markets, Product Management, Marketing & Brand, "
+            "Sales & Growth, Operations & Supply Chain, HR & People, General Management, Business Analytics)",
+            "- **Region:** India (strictly India-located roles)",
+            f"- **Cycles:** {', '.join(cycle_list)}, {rolling_label}",
+            "- **PlaceCom Outputs:** [`data/hiring_companies.csv`](data/hiring_companies.csv) (deduplicated outreach sheet) "
+            "& [`data/internships.csv`](data/internships.csv)",
             "",
             "## Platforms polled",
             "",
@@ -458,8 +453,13 @@ def generate(store_data: dict, stats: dict | None = None) -> dict:
         f.write("\n".join(lines))
 
     _write_csv(open_jobs)
+    hiring_companies_count = _write_hiring_companies_csv(open_jobs)
 
-    return {"open": len(open_jobs), "companies": _company_count()}
+    return {
+        "open": len(open_jobs),
+        "companies": _company_count(),
+        "hiring_companies": hiring_companies_count,
+    }
 
 
 def _engine_line(stats: dict, open_jobs: list[dict]) -> str:
@@ -530,6 +530,7 @@ def _company_count() -> int:
 
 _CSV_FIELDS = [
     "company",
+    "source_type",
     "title",
     "season",
     "season_inferred",
@@ -541,6 +542,7 @@ _CSV_FIELDS = [
     "estimated_ctc",
     "pay_source",
     "degree",
+    "experience",
     "skills",
     "posted_at",
     "first_seen_at",
@@ -554,10 +556,11 @@ def _write_csv(jobs: list[dict]) -> None:
     writer.writerow(
         [
             "Company",
+            "Source/ATS Type",
             "Title",
             "Cycle",
             "Cycle Inferred",
-            "Category",
+            "Domain",
             "Location",
             "Salary",
             "Stipend",
@@ -565,6 +568,7 @@ def _write_csv(jobs: list[dict]) -> None:
             "Est. CTC",
             "Pay Source",
             "Degree",
+            "Experience",
             "Skills",
             "Posted",
             "First Seen",
@@ -574,7 +578,10 @@ def _write_csv(jobs: list[dict]) -> None:
     for job in jobs:
         row = []
         for field in _CSV_FIELDS:
-            value = job.get(field)
+            if field == "source_type":
+                value = config.source_type_label(job.get("source"))
+            else:
+                value = job.get(field)
             if field == "skills" and isinstance(value, list):
                 value = "; ".join(value)
             if field == "posted_at":
@@ -584,3 +591,148 @@ def _write_csv(jobs: list[dict]) -> None:
     os.makedirs(os.path.dirname(paths.CSV_PATH), exist_ok=True)
     with open(paths.CSV_PATH, "w", encoding="utf-8", newline="") as f:
         f.write(buf.getvalue())
+
+
+def _company_group_key(name: str) -> str:
+    """Fold company names for deduplicating PlaceCom calling-DB rows."""
+    norm = compensation.normalize_company(name)
+    return norm or _norm(name) or (name or "").strip().lower()
+
+
+def _best_benchmark(company: str, jobs: list[dict]) -> str:
+    """Pick stated pay first, else seeded/cached MBA benchmark."""
+    for j in jobs:
+        if pay := _pay(j):
+            return pay
+    norm = compensation.normalize_company(company)
+    for key, val in compensation.SEEDED_BENCHMARKS.items():
+        if norm == key or (norm and norm.startswith(key)):
+            stipend = val.get("stipend")
+            ctc = val.get("ctc")
+            if stipend and ctc:
+                return f"~{stipend} (CTC {ctc})"
+            if stipend:
+                return f"~{stipend}"
+    return ""
+
+
+def build_hiring_companies(jobs: list[dict]) -> list[dict]:
+    """Deduplicate active jobs into one structured outreach record per company."""
+    grouped: dict[str, list[dict]] = {}
+    for job in jobs:
+        comp = (job.get("company") or "").strip()
+        if not comp:
+            continue
+        grouped.setdefault(_company_group_key(comp), []).append(job)
+
+    entries: list[tuple[tuple, dict]] = []
+    for key, group in grouped.items():
+        direct_jobs = [j for j in group if not config.is_portal_source(j.get("source"))]
+        name_pool = direct_jobs or group
+        display_name = min(
+            (str(j.get("company") or "").strip() for j in name_pool if j.get("company")),
+            key=lambda n: (len(n), n.lower()),
+            default="",
+        )
+
+        src_labels: list[str] = []
+        for j in sorted(group, key=lambda r: config.is_portal_source(r.get("source"))):
+            lbl = config.source_type_label(j.get("source"))
+            if lbl not in src_labels:
+                src_labels.append(lbl)
+
+        domains = sorted({str(j.get("category") or "").strip() for j in group if j.get("category")})
+        cycles = sorted({str(j.get("season") or "").strip() for j in group if j.get("season")})
+        cities: list[str] = []
+        for j in group:
+            raw_loc = (j.get("location") or "").strip()
+            for part in re.split(r"[;|/]", raw_loc):
+                c = part.strip()
+                if c and c != "—" and c not in cities:
+                    cities.append(c)
+
+        stipend = _best_benchmark(display_name, group)
+
+        ordered = sorted(
+            group,
+            key=lambda r: (
+                0 if not config.is_portal_source(r.get("source")) else 1,
+                -(int((r.get("posted_at") or "0000-00-00")[:10].replace("-", "")) if re.match(r"^\d{4}-\d{2}-\d{2}", (r.get("posted_at") or "")[:10]) else 0),
+            ),
+        )
+        sample_url = next((j.get("url") or "" for j in ordered if j.get("url")), "")
+
+        first_seen_dates = [
+            (j.get("first_seen_at") or "")[:10]
+            for j in group
+            if (j.get("first_seen_at") or "")[:10]
+        ]
+        first_seen = min(first_seen_dates) if first_seen_dates else ""
+
+        sort_meta = (
+            0 if direct_jobs else 1,
+            priority.rank(display_name),
+            -len(group),
+            display_name.lower(),
+        )
+        entries.append(
+            (
+                sort_meta,
+                {
+                    "company": display_name,
+                    "company_key": key,
+                    "source_type": "; ".join(src_labels),
+                    "is_direct": bool(direct_jobs),
+                    "active_roles": len(group),
+                    "domains": domains,
+                    "cycles": cycles,
+                    "cities": cities or ["India"],
+                    "stipend": stipend,
+                    "sample_url": sample_url,
+                    "first_seen": first_seen,
+                },
+            )
+        )
+
+    entries.sort(key=lambda item: item[0])
+    return [item[1] for item in entries]
+
+
+def _write_hiring_companies_csv(jobs: list[dict]) -> int:
+    """Write deduplicated data/hiring_companies.csv for PlaceCom outreach."""
+    companies = build_hiring_companies(jobs)
+
+    buf = io.StringIO()
+    writer = csv.writer(buf)
+    writer.writerow(
+        [
+            "Company",
+            "Source/ATS Type",
+            "Active MBA Roles Count",
+            "Domains",
+            "Cities",
+            "Stipend/Benchmark",
+            "Sample Role URL",
+            "First Seen Date",
+        ]
+    )
+    for c in companies:
+        cities_list = c["cities"]
+        cities_str = "; ".join(cities_list[:8]) + (" (+more)" if len(cities_list) > 8 else "")
+        writer.writerow(
+            [
+                c["company"],
+                c["source_type"],
+                c["active_roles"],
+                "; ".join(c["domains"]),
+                cities_str or "India",
+                c["stipend"],
+                c["sample_url"],
+                c["first_seen"],
+            ]
+        )
+
+    os.makedirs(os.path.dirname(paths.HIRING_COMPANIES_CSV_PATH), exist_ok=True)
+    with open(paths.HIRING_COMPANIES_CSV_PATH, "w", encoding="utf-8", newline="") as f:
+        f.write(buf.getvalue())
+    return len(companies)

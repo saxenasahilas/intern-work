@@ -1,4 +1,4 @@
-"""All the text classification: is it an internship? is it tech? which season?
+"""All the text classification: is it an internship? MBA/tech scope? which season?
 
 These are deliberately simple, central, and easy to tune. As we see real data
 we widen/narrow these patterns here, in one place.
@@ -11,20 +11,66 @@ from datetime import UTC, datetime
 
 # --- internship detection (whole words, never substrings) --------------------
 _INTERN_RE = re.compile(
-    r"\b(intern|interns|internship|co[\s-]?op|trainee|apprentice|fellow|fellowship)\b",
+    r"\b("
+    r"intern|interns|internship|internships|co[\s-]?op|"
+    r"trainee|management\s+trainee|summer\s+trainee|"
+    r"summer\s+associate|summer\s+analyst|summer\s+fellow|"
+    r"apprentice|fellow|fellowship|live\s+project"
+    r")\b",
     re.IGNORECASE,
 )
-_SENIOR_RE = re.compile(
-    r"\b(senior|sr|staff|principal|manager|director|\blead\b|vp|head)\b",
+# Hard senior titles that are never entry-level internships / MT roles.
+# Note: bare "manager" and "lead" are intentionally NOT here so MBA titles like
+# "Product Manager Intern", "Assistant Brand Manager Intern", "Category Manager
+# Intern", and "Management Trainee" pass cleanly. Recruiter/program-admin titles
+# ("Internship Program Manager", "Campus Recruiting Lead") are blocked below.
+_HARD_SENIOR_RE = re.compile(
+    r"\b("
+    r"senior|sr\.?|staff|principal|director|vp|vice\s+president|"
+    r"chief|cxo|partner|avp|svp|evp|general\s+manager|\bgm\b|\bhead\b"
+    r")\b",
+    re.IGNORECASE,
+)
+_RECRUITER_ADMIN_RE = re.compile(
+    r"\b("
+    r"intern(?:ship)?s?\s+(?:program|programme|recruitment|recruiting|coordinator|manager|lead)|"
+    r"(?:program|recruiting|recruitment|talent)\s+(?:manager|lead)\s*[-,:]?\s*intern(?:ship)?s?|"
+    r"campus\s+recruit\w*|university\s+recruit\w*|"
+    r"early\s+careers?\s+(?:manager|lead|partner|specialist)"
+    r")\b",
     re.IGNORECASE,
 )
 
-# --- tech-role detection -----------------------------------------------------
-# We keep ONLY software / data / ML / security roles. A role must match an
-# INCLUDE term and must NOT match an EXCLUDE term. The exclude list removes
-# non-software engineering (mechanical, aerospace, electrical/hardware, etc.)
-# and non-technical roles (recruiting, sales, marketing, ...). Note we do NOT
-# treat a bare "engineer" as tech — that word alone lets in mech/aero/civil.
+# --- anti-noise exclusions (unpaid, telecalling/BPO, field sales, ambassadors) ---
+_NOISE_TITLE_RE = re.compile(
+    r"\b("
+    r"unpaid|no\s+stipend|zero\s+stipend|without\s+stipend|volunteer|voluntary|honorary|"
+    r"telecaller|telecalling|tele[\s-]?calling|telesales|tele[\s-]?sales|telemarketing|"
+    r"cold\s+calling|voice\s+process|non[\s-]?voice|\bbpo\b|\bkpo\b|"
+    r"call\s+center|call\s+centre|customer\s+support|customer\s+care|chat\s+support|"
+    r"helpdesk|process\s+associate|"
+    r"field\s+sales|door[\s-]+to[\s-]+door|\bd2d\b|feet\s+on\s+street|foot\s+soldier|"
+    r"\bfos\b|direct\s+sales|b2c\s+field|canvassing|store\s+promoter|kiosk|"
+    r"field\s+executive|field\s+marketing\s+executive|"
+    r"campus\s+ambassador|brand\s+ambassador|student\s+ambassador|"
+    r"campus\s+representative|college\s+representative|campus\s+ninja|campus\s+hero|"
+    r"campus\s+captain|student\s+partner|"
+    r"us\s+it\s+recruiter|bench\s+sales|technical\s+recruiter|it\s+recruiter|"
+    r"recruitment\s+consultant"
+    r")\b",
+    re.IGNORECASE,
+)
+_NOISE_DESC_RE = re.compile(
+    r"\b("
+    r"unpaid\s+intern(?:ship)?|unpaid\s+role|this\s+is\s+an\s+unpaid|"
+    r"stipend\s*[:\-]?\s*unpaid|no\s+stipend|zero\s+stipend|"
+    r"door[\s-]+to[\s-]+door|cold\s+calling|tele[\s-]?calling|telecaller|"
+    r"campus\s+ambassador"
+    r")\b",
+    re.IGNORECASE,
+)
+
+# --- tech-role detection (used when role_scope == "tech") --------------------
 _INCLUDE_RE = re.compile(
     r"\b("
     r"software|developer|swe|sde|sdet|full[\s-]?stack|front[\s-]?end|back[\s-]?end|"
@@ -60,6 +106,79 @@ _EXCLUDE_RE = re.compile(
     re.IGNORECASE,
 )
 
+# --- MBA-role detection (used when role_scope == "mba") ----------------------
+# Covers all 9 MBA domains: Consulting & Strategy, Finance & Markets,
+# Product Management, Marketing & Brand, Sales & Growth, Operations & Supply Chain,
+# HR & People, General Management, Business Analytics.
+_MBA_INCLUDE_RE = re.compile(
+    r"\b("
+    r"mba|pgdm|pgp|pgpm|b[\s-]?school|management\s+trainee|leadership\s+program|"
+    r"leadership\s+trainee|summer\s+associate|summer\s+analyst|summer\s+trainee|"
+    r"summer\s+intern|live\s+project|general\s+management|tas|"
+    r"consulting|consultant|strategy|strategic|advisory|chief\s+of\s+staff|"
+    r"founder'?s\s+office|ceo'?s?\s+office|transformation|due\s+diligence|"
+    r"mergers|m&a|market\s+intelligence|industry\s+research|"
+    r"finance|financial|investment\s+banking|private\s+equity|venture\s+capital|"
+    r"equity\s+research|asset\s+management|wealth\s+management|portfolio|"
+    r"treasury|corporate\s+finance|fp&a|fpa|valuation|credit|risk\s+management|"
+    r"risk\s+analyst|capital\s+markets|global\s+markets|commercial\s+banking|"
+    r"corporate\s+banking|fintech|underwriting|tax|audit|"
+    r"product\s+manager|product\s+management|\bapm\b|associate\s+product|"
+    r"product\s+intern|product\s+strategy|product\s+ops|product\s+operations|"
+    r"product\s+owner|digital\s+product|"
+    r"marketing|brand|branding|brand\s+manager|assistant\s+brand\s+manager|"
+    r"category\s+manager|category\s+management|merchandising|trade\s+marketing|"
+    r"shopper\s+marketing|digital\s+marketing|performance\s+marketing|"
+    r"growth\s+marketing|product\s+marketing|consumer\s+insights|market\s+research|"
+    r"lifecycle\s+marketing|public\s+relations|\bcrm\b|communications|"
+    r"sales|business\s+development|b2b|enterprise\s+sales|account\s+manager|"
+    r"account\s+management|key\s+account|key\s+accounts|client\s+servicing|"
+    r"client\s+partner|partnerships|alliances|revenue|growth|gtm|go[\s-]+to[\s-]+market|"
+    r"commercial|channel\s+sales|inside\s+sales|sales\s+strategy|sales\s+operations|"
+    r"presales|pre[\s-]+sales|"
+    r"operations|supply\s+chain|logistics|procurement|sourcing|vendor\s+management|"
+    r"inventory|demand\s+planning|fulfillment|fulfilment|warehouse|distribution|"
+    r"manufacturing\s+operations|lean|six\s+sigma|process\s+excellence|"
+    r"program\s+manage\w*|project\s+manage\w*|service\s+delivery|business\s+operations|"
+    r"human\s+resources|\bhr\b|hrbp|talent\s+acquisition|talent\s+management|"
+    r"people\s+operations|people\s+partner|people\s+team|learning\s+and\s+development|"
+    r"l&d|organizational\s+development|compensation|rewards|employee\s+engagement|"
+    r"employer\s+branding|workforce|"
+    r"business\s+analyst|business\s+analytics|data\s+analyst|analytics|"
+    r"product\s+analyst|strategy\s+analyst|marketing\s+analyst|pricing\s+analyst|"
+    r"revenue\s+analyst|operations\s+analyst|decision\s+science|"
+    r"business\s+intelligence|insights\s+analyst"
+    r")\b",
+    re.IGNORECASE,
+)
+
+# Pure engineering / coding / hardware / clinical / creative-only roles excluded
+# in MBA scope. Does NOT block "Technical Product Manager Intern" or "IT Consulting".
+_MBA_EXCLUDE_RE = re.compile(
+    r"\b("
+    r"software\s+engineer\w*|software\s+develop\w*|swe|sde|sdet|"
+    r"full[\s-]?stack|front[\s-]?end|back[\s-]?end|web\s+developer|"
+    r"mobile\s+developer|ios\s+developer|android\s+developer|"
+    r"devops|sre|site\s+reliability|cloud\s+engineer|platform\s+engineer|"
+    r"qa\s+engineer|qa\s+tester|quality\s+assurance\s+engineer|automation\s+tester|"
+    r"data\s+scientist|data\s+engineer|ml\s+engineer|ai\s+engineer|"
+    r"machine\s+learning\s+engineer|deep\s+learning|computer\s+vision|"
+    r"research\s+scientist|applied\s+scientist|quantitative\s+developer|quant\s+developer|"
+    r"security\s+engineer|cybersecurity|appsec|infosec|devsecops|"
+    r"embedded|firmware|vlsi|rtl|asic|fpga|pcb|semiconductor|silicon|"
+    r"mechanical\s+engineer\w*|civil\s+engineer\w*|electrical\s+engineer\w*|"
+    r"chemical\s+engineer\w*|aerospace|aeronautical|avionics|robotics\s+engineer\w*|"
+    r"biotech|pharmacist|nurse|medical\s+officer|clinical|"
+    r"graphic\s+design\w*|interior\s+design\w*|fashion\s+design\w*|architect\w*|"
+    r"ui/ux|ux\s+design\w*|product\s+design\w*|"
+    r"video\s+editor|3d\s+artist|animator|content\s+writ\w*|copywrit\w*|"
+    r"phd|ph\.d|doctoral|postdoc|post[\s-]?doc|"
+    r"ca\s+industrial\s+trainee|industrial\s+trainee|articleship|ca\s+intern|chartered\s+accountant|"
+    r"b\.?tech|b\.?e\.?|m\.?tech"
+    r")\b",
+    re.IGNORECASE,
+)
+
 # --- season detection --------------------------------------------------------
 _YEAR_RE = re.compile(r"\b(20\d\d)\b")
 # "Summer '27" / "SWE Intern '27": two-digit years behind an apostrophe.
@@ -70,10 +189,31 @@ _TITLE_GRAD_RE = re.compile(
     r"\b(?:class\s+of|grad(?:uating|uation)?(?:\s+(?:date|year))?:?(?:\s+in)?)\s+['’]?(?:20)?\d{2}\b",
     re.IGNORECASE,
 )
+_ROLLING_TITLE_RE = re.compile(
+    r"\b(live\s+project|management\s+trainee|rolling|off[\s-]?cycle)\b",
+    re.IGNORECASE,
+)
+
+
+def is_noise(title: str, description: str = "", stipend: str | None = None) -> bool:
+    """Reject unpaid roles, telecalling/BPO, field sales, and campus ambassador gigs."""
+    if title and _NOISE_TITLE_RE.search(title):
+        return True
+    if stipend and re.search(r"\b(unpaid|no\s+stipend|zero)\b", str(stipend), re.I):
+        return True
+    if description and _NOISE_DESC_RE.search(description):
+        return True
+    return False
 
 
 def is_internship(title: str) -> bool:
-    return bool(_INTERN_RE.search(title)) and not _SENIOR_RE.search(title)
+    if not title or not _INTERN_RE.search(title):
+        return False
+    if _HARD_SENIOR_RE.search(title):
+        return False
+    if _RECRUITER_ADMIN_RE.search(title):
+        return False
+    return True
 
 
 def is_tech(title: str) -> bool:
@@ -81,6 +221,20 @@ def is_tech(title: str) -> bool:
     if _EXCLUDE_RE.search(title):
         return False
     return bool(_INCLUDE_RE.search(title))
+
+
+def is_mba(title: str, description: str = "", stipend: str | None = None) -> bool:
+    """Keep MBA-relevant internships / MT roles across 9 domains; drop noise & pure SWE."""
+    if is_noise(title, description=description, stipend=stipend):
+        return False
+    if _MBA_EXCLUDE_RE.search(title):
+        return False
+    return bool(_MBA_INCLUDE_RE.search(title))
+
+
+def is_rolling_title(title: str) -> bool:
+    """True for live projects / MT / rolling roles without an explicit term."""
+    return bool(title and _ROLLING_TITLE_RE.search(title))
 
 
 _CYCLE_RE = re.compile(r"(Summer|Fall|Spring|Winter)\s+(\d{4})", re.IGNORECASE)
@@ -564,7 +718,23 @@ _NON_US_RE = re.compile(r"\b(" + "|".join(re.escape(c) for c in _NON_US_COUNTRIE
 
 _FOREIGN_COUNTRIES_LIST = [
     c for c in _NON_US_COUNTRIES if c not in ("india", "bharat")
-] + ["uk", "england", "scotland", "wales", "canada", "canadian"]
+] + [
+    "uk", "england", "scotland", "wales", "canada", "canadian",
+    "ukraine", "puerto rico", "russia", "belarus",
+    # Major non-India cities that frequently appear in ATS location strings without country name
+    "london", "manchester", "edinburgh", "dublin", "paris", "lyon",
+    "amsterdam", "rotterdam", "berlin", "munich", "frankfurt", "hamburg",
+    "zurich", "geneva", "basel", "madrid", "barcelona", "milan", "rome",
+    "brussels", "vienna", "warsaw", "prague", "budapest", "bucharest",
+    "stockholm", "copenhagen", "oslo", "helsinki", "lisbon", "athens",
+    "istanbul", "tel aviv", "dubai", "abu dhabi", "riyadh", "doha",
+    "tokyo", "osaka", "seoul", "shanghai", "beijing", "shenzhen",
+    "taipei", "bangkok", "kuala lumpur", "jakarta", "manila", "ho chi minh",
+    "hanoi", "toronto", "vancouver", "montreal", "ottawa", "calgary",
+    "sydney", "melbourne", "brisbane", "auckland", "johannesburg",
+    "cape town", "nairobi", "cairo", "lagos", "sao paulo", "mexico city",
+    "bogota", "buenos aires", "santiago",
+]
 _FOREIGN_COUNTRY_RE = re.compile(r"\b(" + "|".join(re.escape(c) for c in _FOREIGN_COUNTRIES_LIST) + r")\b", re.IGNORECASE)
 
 _US_MAJOR_CITIES = [
@@ -587,12 +757,15 @@ _CA_NAME_RE = re.compile(
 # case-sensitive; (?!-) avoids matching country-style prefixes like "DE-Berlin"
 # (Germany) as the US state code DE (Delaware).
 _US_CODE_RE = re.compile(r"\b(" + "|".join(_US_CODES) + r")\b(?!-)")
+_US_PREFIX_RE = re.compile(r"\b(US|USA|U\.S\.?)\s*[-/|]\s*(?:Remote|Hybrid|[A-Za-z]+)", re.I)
 _CA_CODE_RE = re.compile(r"\b(" + "|".join(_CA_CODES) + r")\b(?!-)")
 
 
 def is_united_states(location: str) -> bool:
     if not location:
         return False
+    if _US_PREFIX_RE.search(location):
+        return True
     low = location.lower()
     stripped = _AMERICA_NOT_US_RE.sub(" ", low)
     if any(token in stripped for token in _US_COUNTRY):
@@ -812,7 +985,7 @@ def region_ok(
 
 
 # --- category tagging (first match wins; order = specific before generic) -----
-_CATEGORY_PATTERNS = [
+_TECH_CATEGORY_PATTERNS = [
     ("Quant", re.compile(r"\b(quant|quantitative|trading|trader)\b", re.IGNORECASE)),
     (
         "Data & ML/AI",
@@ -843,12 +1016,110 @@ _CATEGORY_PATTERNS = [
     ),
 ]
 
+_MBA_CATEGORY_PATTERNS = [
+    (
+        "Product Management",
+        re.compile(
+            r"\b(product\s+manager|product\s+management|\bapm\b|associate\s+product|"
+            r"product\s+intern|product\s+strategy|product\s+ops|product\s+operations|"
+            r"product\s+owner|digital\s+product)\b",
+            re.IGNORECASE,
+        ),
+    ),
+    (
+        "Consulting & Strategy",
+        re.compile(
+            r"\b(consulting|consultant|strategy|strategic|advisory|chief\s+of\s+staff|"
+            r"founder'?s\s+office|ceo'?s?\s+office|transformation|due\s+diligence|"
+            r"mergers|m&a|market\s+intelligence|industry\s+research)\b",
+            re.IGNORECASE,
+        ),
+    ),
+    (
+        "Finance & Markets",
+        re.compile(
+            r"\b(finance|financial|investment\s+banking|private\s+equity|"
+            r"venture\s+capital|equity\s+research|asset\s+management|"
+            r"wealth\s+management|portfolio|treasury|corporate\s+finance|fp&a|fpa|"
+            r"valuation|credit|risk\s+management|risk\s+analyst|capital\s+markets|"
+            r"global\s+markets|commercial\s+banking|corporate\s+banking|fintech|"
+            r"underwriting|tax|audit)\b",
+            re.IGNORECASE,
+        ),
+    ),
+    (
+        "Operations & Supply Chain",
+        re.compile(
+            r"\b(supply\s+chain|logistics|procurement|sourcing|vendor\s+management|"
+            r"operations|inventory|demand\s+planning|fulfillment|fulfilment|"
+            r"warehouse|distribution|manufacturing\s+operations|lean|six\s+sigma|"
+            r"process\s+excellence|program\s+manage\w*|project\s+manage\w*|"
+            r"service\s+delivery|business\s+operations)\b",
+            re.IGNORECASE,
+        ),
+    ),
+    (
+        "HR & People",
+        re.compile(
+            r"\b(human\s+resources|\bhr\b|hrbp|talent\s+acquisition|"
+            r"talent\s+management|talent\s+branding|talent\s+attraction|"
+            r"employer\s+branding|people\s+operations|people\s+partner|people\s+team|"
+            r"learning\s+and\s+development|l&d|organizational\s+development|"
+            r"compensation|rewards|employee\s+engagement|workforce)\b",
+            re.IGNORECASE,
+        ),
+    ),
+    (
+        "Marketing & Brand",
+        re.compile(
+            r"\b(marketing|brand|branding|brand\s+manager|assistant\s+brand\s+manager|"
+            r"category\s+manager|category\s+management|merchandising|trade\s+marketing|"
+            r"shopper\s+marketing|digital\s+marketing|performance\s+marketing|"
+            r"growth\s+marketing|product\s+marketing|consumer\s+insights|"
+            r"market\s+research|lifecycle\s+marketing|public\s+relations|\bcrm\b|"
+            r"communications)\b",
+            re.IGNORECASE,
+        ),
+    ),
+    (
+        "Sales & Growth",
+        re.compile(
+            r"\b(sales|business\s+development|b2b|enterprise\s+sales|"
+            r"account\s+manager|account\s+management|key\s+account|key\s+accounts|"
+            r"client\s+servicing|client\s+partner|partnerships|alliances|revenue|"
+            r"growth|gtm|go[\s-]+to[\s-]+market|commercial|channel\s+sales|"
+            r"inside\s+sales|sales\s+strategy|sales\s+operations|presales|pre[\s-]+sales)\b",
+            re.IGNORECASE,
+        ),
+    ),
+    (
+        "Business Analytics",
+        re.compile(
+            r"\b(business\s+analyst|business\s+analytics|data\s+analyst|analytics|"
+            r"product\s+analyst|strategy\s+analyst|marketing\s+analyst|"
+            r"pricing\s+analyst|revenue\s+analyst|operations\s+analyst|"
+            r"decision\s+science|business\s+intelligence|insights\s+analyst)\b",
+            re.IGNORECASE,
+        ),
+    ),
+    (
+        "General Management",
+        re.compile(
+            r"\b(general\s+management|management\s+trainee|leadership\s+program|"
+            r"leadership\s+trainee|summer\s+associate|summer\s+analyst|"
+            r"summer\s+trainee|mba|pgdm|pgp|pgpm|tas|live\s+project|summer\s+intern)\b",
+            re.IGNORECASE,
+        ),
+    ),
+]
 
-def categorize(title: str) -> str:
-    for name, pattern in _CATEGORY_PATTERNS:
+
+def categorize(title: str, role_scope: str = "mba") -> str:
+    patterns = _TECH_CATEGORY_PATTERNS if role_scope == "tech" else _MBA_CATEGORY_PATTERNS
+    for name, pattern in patterns:
         if pattern.search(title):
             return name
-    return "Other"
+    return "Other" if role_scope == "tech" else "General Management"
 
 
 # Short alias. Older call sites used `is_foreign`, which never existed and blew

@@ -4,10 +4,11 @@ from __future__ import annotations
 
 import json
 import os
+import shutil
 from datetime import UTC, datetime
 from html import escape
 
-from . import config, paths
+from . import config, paths, readme
 
 
 def write_feed(store_data: dict) -> int:
@@ -36,12 +37,12 @@ def write_feed(store_data: dict) -> int:
 
     xml = f"""<?xml version="1.0" encoding="utf-8"?>
 <feed xmlns="http://www.w3.org/2005/Atom">
-  <title>Intern Engine India — New Internships</title>
+  <title>India MBA Summer Internships — IIM Raipur PlaceCom</title>
   <link href="{base}/feed.xml" rel="self"/>
   <link href="{base}/" rel="alternate"/>
   <id>{base}/</id>
   <updated>{updated}</updated>
-  <author><name>Intern Engine India</name></author>
+  <author><name>IIM Raipur PlaceCom Intern Engine</name></author>
 {"".join(xml_entries)}
 </feed>
 """
@@ -91,11 +92,20 @@ def write_api(store_data: dict, stats: dict) -> None:
     open_jobs = [r for r in store_data.values() if r.get("is_open")]
     open_jobs.sort(key=_sort_key, reverse=True)
 
-    api_jobs = [{field: r.get(field) for field in _API_FIELDS} for r in open_jobs]
+    api_jobs = [
+        {
+            **{field: r.get(field) for field in _API_FIELDS},
+            "source_type": config.source_type_label(r.get("source")),
+        }
+        for r in open_jobs
+    ]
 
     os.makedirs(paths.API_DIR, exist_ok=True)
     with open(os.path.join(paths.API_DIR, "jobs.json"), "w", encoding="utf-8") as f:
         json.dump(api_jobs, f, indent=2, ensure_ascii=False)
+    hiring_companies = readme.build_hiring_companies(open_jobs)
+    with open(os.path.join(paths.API_DIR, "hiring_companies.json"), "w", encoding="utf-8") as f:
+        json.dump(hiring_companies, f, indent=2, ensure_ascii=False)
     with open(os.path.join(paths.API_DIR, "stats.json"), "w", encoding="utf-8") as f:
         json.dump(stats, f, indent=2, ensure_ascii=False)
     with open(os.path.join(paths.API_DIR, "companies.json"), "w", encoding="utf-8") as f:
@@ -114,6 +124,15 @@ def write_api(store_data: dict, stats: dict) -> None:
             indent=2,
             ensure_ascii=False,
         )
+
+    # Copy PlaceCom CSVs into docs/data/ so Netlify/static hosting serves them directly.
+    os.makedirs(paths.DOCS_DATA_DIR, exist_ok=True)
+    for src_path, filename in (
+        (paths.HIRING_COMPANIES_CSV_PATH, "hiring_companies.csv"),
+        (paths.CSV_PATH, "internships.csv"),
+    ):
+        if os.path.exists(src_path):
+            shutil.copy2(src_path, os.path.join(paths.DOCS_DATA_DIR, filename))
 
 
 def _count_by(rows: list[dict], key: str) -> dict:

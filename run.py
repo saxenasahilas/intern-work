@@ -54,6 +54,7 @@ def cmd_update() -> None:
         if isinstance(v, (int, float, str)):
             print(f"  {k:<28} {v}")
     print(f"  README open roles            {summary['open']}")
+    print(f"  hiring companies CSV         {summary.get('hiring_companies', 0)}")
     print(f"  feed entries                 {feed_entries}")
 
 

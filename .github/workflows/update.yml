@@ -2,14 +2,14 @@ name: Update internships
 
 on:
   schedule:
-    # Hourly, on the hour UTC.
+    # Every 6 hours (4x/day) UTC so Netlify free-tier build minutes stay low.
     #
     # Discover is NOT run here on purpose: it is the slow, network-heavy half
     # (40+ min of probing) and it appends to the registry. Interleaving it would
-    # make every hourly run a 45-minute run and repeatedly re-probe the same
+    # make every run a 45-minute run and repeatedly re-probe the same
     # companies. discover.yml keeps its own daily schedule and commits the
     # registry; this workflow just picks those companies up on its next run.
-    - cron: "0 * * * *"
+    - cron: "0 */6 * * *"
   workflow_dispatch:
 
 permissions:
@@ -53,16 +53,17 @@ jobs:
 
       - name: Commit & push if changed
         run: |
-          git config user.name  "10vulture1005"
-          git config user.email "10vulture1005@users.noreply.github.com"
+          git config user.name  "saxenasahilas"
+          git config user.email "saxenasahilas@users.noreply.github.com"
           for f in \
             README.md \
-            data/jobs.json data/internships.csv data/stats.json \
+            data/jobs.json data/internships.csv data/hiring_companies.csv data/stats.json \
             data/health.json data/history.jsonl data/compensation_cache.json \
             data/link_status.json \
             docs/index.html docs/feed.xml \
             docs/trends-light.svg docs/trends-dark.svg \
-            docs/api/jobs.json docs/api/stats.json docs/api/companies.json; do
+            docs/data/hiring_companies.csv docs/data/internships.csv \
+            docs/api/jobs.json docs/api/hiring_companies.json docs/api/stats.json docs/api/companies.json; do
             if [ -e "$f" ]; then git add "$f"; fi
           done
           if git diff --staged --quiet; then

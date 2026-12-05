@@ -14,7 +14,7 @@ from ..net import Net
 
 _EXECUTOR = ThreadPoolExecutor(max_workers=1, thread_name_prefix="wellfound")
 
-_SEARCH_URL = "https://wellfound.com/role/l/software-engineer/india"
+_SEARCH_URL_TEMPLATE = "https://wellfound.com/role/l/{role}/india"
 
 _HEADERS = {
     "User-Agent": (
@@ -94,9 +94,12 @@ def _scrape_page(url: str) -> list[Job]:
 
 
 async def fetch(company: dict, net: Net) -> list[Job]:
-    # Aggregator: ignores company parameter
+    role = (company.get("slug") or "product-manager").replace("wellfound-", "")
+    if role == "india":
+        role = "product-manager"
+    url = _SEARCH_URL_TEMPLATE.format(role=role)
     loop = asyncio.get_event_loop()
-    jobs = await loop.run_in_executor(_EXECUTOR, _scrape_page, _SEARCH_URL)
+    jobs = await loop.run_in_executor(_EXECUTOR, _scrape_page, url)
     if not jobs:
         raise RuntimeError("Wellfound rate limited or returned 0 jobs")
     return jobs

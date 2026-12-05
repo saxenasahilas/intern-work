@@ -1,6 +1,6 @@
 """Tunable settings, loaded from data/config.json (with safe defaults).
 
-Configured for India-based internship tracking.
+Configured for India MBA Summer Internship & Management Trainee tracking.
 """
 
 from __future__ import annotations
@@ -12,13 +12,19 @@ import re
 from . import paths
 
 DEFAULTS = {
-    "cycles": ["Summer 2027", "Fall 2026"],
+    "cycles": ["Summer 2027", "Spring 2027", "Winter 2026"],
     "default_cycle": "Summer 2027",
+    "rolling_label": "Rolling / Live Project",
     "regions": ["India", "Remote"],
-    "role_scope": "tech",
+    "role_scope": "mba",
+    "portal_min_stipend_inr": 20000,
+    "portal_min_total_stipend_inr": 40000,
+    "internshala_enabled": True,
+    "include_ypatodkar": False,
+    "include_yc_waas": False,
 }
 
-_FALLBACK_REPO = "your-username/intern-engine-india"
+_FALLBACK_REPO = "saxenasahilas/intern-work"
 
 _INDIA_TOKENS = {"india", "in", "bharat"}
 _REMOTE_TOKENS = {"remote", "wfh", "work from home", "anywhere"}
@@ -148,11 +154,60 @@ def company_filter_enabled(cfg: dict) -> bool:
 def include_interndoor(cfg: dict) -> bool:
     """Also seed discovery from InternDoer's public feed.
 
-    Off by default because it makes `discover` depend on a third party being
-    up. When off, the cached data/interndoor_seeds.json is still used, so a
-    one-off refresh is enough to keep feeding the seed list.
+    Off by default (software-only feed, disabled for MBA scope).
     """
     return bool(cfg.get("include_interndoor", False))
+
+
+def include_ypatodkar(cfg: dict) -> bool:
+    """Whether to poll ypatodkar (US-only remote tech/VC board)."""
+    return bool(cfg.get("include_ypatodkar", False))
+
+
+def include_yc_waas(cfg: dict) -> bool:
+    """Whether to poll YC Work at a Startup."""
+    return bool(cfg.get("include_yc_waas", False))
+
+
+def internshala_enabled(cfg: dict) -> bool:
+    """Whether to poll Internshala (gated by portal_min_stipend_inr)."""
+    return bool(cfg.get("internshala_enabled", True))
+
+
+def role_scope(cfg: dict) -> str:
+    """Active role scope: 'mba' or 'tech'."""
+    val = str(cfg.get("role_scope", "mba")).lower().strip()
+    return val if val in ("mba", "tech") else "mba"
+
+
+def rolling_label(cfg: dict) -> str:
+    """Bucket label for active rolling internships / live projects / MT roles."""
+    return str(cfg.get("rolling_label") or "Rolling / Live Project")
+
+
+def portal_min_stipend_inr(cfg: dict) -> int:
+    """Minimum monthly INR stipend required for job portals (Unstop/Internshala)."""
+    return int(cfg.get("portal_min_stipend_inr", 20000))
+
+
+def portal_min_total_stipend_inr(cfg: dict) -> int:
+    """Minimum lump-sum/2-month INR stipend required for job portals."""
+    return int(cfg.get("portal_min_total_stipend_inr", 40000))
+
+
+PORTAL_SOURCES = frozenset(
+    {"linkedin", "naukri", "indeed", "unstop", "internshala", "instahyre", "wellfound", "yc_waas", "interndoor", "ypatodkar"}
+)
+
+
+def is_portal_source(source: str | None) -> bool:
+    return (source or "").lower() in PORTAL_SOURCES
+
+
+def source_type_label(source: str | None) -> str:
+    """Human-readable outreach tag: Direct ATS vs Job Portal."""
+    src = (source or "unknown").lower()
+    return f"Job Portal ({src})" if src in PORTAL_SOURCES else f"Direct ATS ({src})"
 
 
 def list_sort(cfg: dict) -> str:

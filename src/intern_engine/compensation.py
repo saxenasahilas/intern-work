@@ -35,424 +35,78 @@ except ImportError:
 logger = logging.getLogger("intern_engine.compensation")
 
 # -----------------------------------------------------------------------------
-# 1. Seeded Ground-Truth Benchmarks (India Tech Market)
+# 1. Seeded Ground-Truth Benchmarks (India MBA Summer Internship Market)
 # -----------------------------------------------------------------------------
-# Hand-verified typical intern stipend (per month) and fresh grad full-time CTC.
+# Typical IIM/B-school MBA summer intern stipends (per month) and post-MBA CTCs.
 SEEDED_BENCHMARKS: dict[str, dict[str, str]] = {
-    "google": {
-        "stipend": "₹1.1L–1.35L/mo",
-        "ctc": "35–55 LPA",
-        "source": "Levels.fyi / LeetCode",
-        "confidence": "high",
-    },
-    "microsoft": {
-        "stipend": "₹80k–1.25L/mo",
-        "ctc": "28–45 LPA",
-        "source": "Levels.fyi / LeetCode",
-        "confidence": "high",
-    },
-    "amazon": {
-        "stipend": "₹80k–1.1L/mo",
-        "ctc": "28–44 LPA",
-        "source": "Levels.fyi / LeetCode",
-        "confidence": "high",
-    },
-    "uber": {
-        "stipend": "₹1.2L–1.6L/mo",
-        "ctc": "38–60 LPA",
-        "source": "Levels.fyi / LeetCode",
-        "confidence": "high",
-    },
-    "atlassian": {
-        "stipend": "₹1.0L–1.2L/mo",
-        "ctc": "30–50 LPA",
-        "source": "Levels.fyi / LeetCode",
-        "confidence": "high",
-    },
-    "adobe": {
-        "stipend": "₹80k–1.0L/mo",
-        "ctc": "25–40 LPA",
-        "source": "Levels.fyi / LeetCode",
-        "confidence": "high",
-    },
-    "salesforce": {
-        "stipend": "₹75k–1.0L/mo",
-        "ctc": "26–36 LPA",
-        "source": "Levels.fyi / LeetCode",
-        "confidence": "high",
-    },
-    "deshaw": {
-        "stipend": "₹1.5L–2.0L/mo",
-        "ctc": "45–60 LPA",
-        "source": "LeetCode",
-        "confidence": "high",
-    },
-    "towerresearch": {
-        "stipend": "₹1.5L–2.0L/mo",
-        "ctc": "45–65 LPA",
-        "source": "LeetCode",
-        "confidence": "high",
-    },
-    "goldmansachs": {
-        "stipend": "₹80k–1.0L/mo",
-        "ctc": "24–32 LPA",
-        "source": "AmbitionBox / LeetCode",
-        "confidence": "high",
-    },
-    "morganstanley": {
-        "stipend": "₹75k–90k/mo",
-        "ctc": "20–28 LPA",
-        "source": "AmbitionBox / LeetCode",
-        "confidence": "high",
-    },
-    "flipkart": {
-        "stipend": "₹50k–1.0L/mo",
-        "ctc": "22–32 LPA",
-        "source": "AmbitionBox / LeetCode",
-        "confidence": "high",
-    },
-    "swiggy": {
-        "stipend": "₹60k–80k/mo",
-        "ctc": "22–28 LPA",
-        "source": "AmbitionBox / LeetCode",
-        "confidence": "high",
-    },
-    "zomato": {
-        "stipend": "₹50k–75k/mo",
-        "ctc": "18–26 LPA",
-        "source": "AmbitionBox",
-        "confidence": "high",
-    },
-    "cred": {
-        "stipend": "₹60k–1.0L/mo",
-        "ctc": "25–35 LPA",
-        "source": "LeetCode",
-        "confidence": "high",
-    },
-    "razorpay": {
-        "stipend": "₹45k–75k/mo",
-        "ctc": "20–28 LPA",
-        "source": "AmbitionBox / LeetCode",
-        "confidence": "high",
-    },
-    "phonepe": {
-        "stipend": "₹60k–80k/mo",
-        "ctc": "24–32 LPA",
-        "source": "LeetCode / AmbitionBox",
-        "confidence": "high",
-    },
-    "meesho": {
-        "stipend": "₹50k–70k/mo",
-        "ctc": "18–26 LPA",
-        "source": "AmbitionBox",
-        "confidence": "high",
-    },
-    "zepto": {
-        "stipend": "₹40k–60k/mo",
-        "ctc": "18–25 LPA",
-        "source": "AmbitionBox",
-        "confidence": "high",
-    },
-    "groww": {
-        "stipend": "₹50k–75k/mo",
-        "ctc": "18–26 LPA",
-        "source": "AmbitionBox",
-        "confidence": "high",
-    },
-    "walmart": {
-        "stipend": "₹70k–90k/mo",
-        "ctc": "22–30 LPA",
-        "source": "AmbitionBox / LeetCode",
-        "confidence": "high",
-    },
-    "intuit": {
-        "stipend": "₹75k–90k/mo",
-        "ctc": "24–34 LPA",
-        "source": "Levels.fyi / LeetCode",
-        "confidence": "high",
-    },
-    "cisco": {
-        "stipend": "₹50k–70k/mo",
-        "ctc": "16–24 LPA",
-        "source": "AmbitionBox",
-        "confidence": "high",
-    },
-    "oracle": {
-        "stipend": "₹40k–60k/mo",
-        "ctc": "16–22 LPA",
-        "source": "AmbitionBox",
-        "confidence": "high",
-    },
-    "sprinklr": {
-        "stipend": "₹75k–1.0L/mo",
-        "ctc": "26–36 LPA",
-        "source": "LeetCode",
-        "confidence": "high",
-    },
-    "inmobi": {
-        "stipend": "₹40k–60k/mo",
-        "ctc": "16–24 LPA",
-        "source": "AmbitionBox",
-        "confidence": "high",
-    },
-    "medianet": {
-        "stipend": "₹80k–1.0L/mo",
-        "ctc": "25–35 LPA",
-        "source": "LeetCode",
-        "confidence": "high",
-    },
-    "tcs": {
-        "stipend": "₹12k–18k/mo",
-        "ctc": "3.6–7 LPA",
-        "source": "AmbitionBox",
-        "confidence": "high",
-    },
-    "infosys": {
-        "stipend": "₹15k–20k/mo",
-        "ctc": "3.6–9 LPA",
-        "source": "AmbitionBox",
-        "confidence": "high",
-    },
-    "wipro": {
-        "stipend": "₹12k–18k/mo",
-        "ctc": "3.5–6.5 LPA",
-        "source": "AmbitionBox",
-        "confidence": "high",
-    },
-    "cognizant": {
-        "stipend": "₹12k–18k/mo",
-        "ctc": "4–7 LPA",
-        "source": "AmbitionBox",
-        "confidence": "high",
-    },
-    "accenture": {
-        "stipend": "₹15k–25k/mo",
-        "ctc": "4.5–9 LPA",
-        "source": "AmbitionBox",
-        "confidence": "high",
-    },
-    "hackerrank": {
-        "stipend": "₹40k–60k/mo",
-        "ctc": "16–22 LPA",
-        "source": "AmbitionBox / LeetCode",
-        "confidence": "high",
-    },
-    "thoughtworks": {
-        "stipend": "₹25k–35k/mo",
-        "ctc": "9–13 LPA",
-        "source": "AmbitionBox / Glassdoor",
-        "confidence": "high",
-    },
-    "marvell": {
-        "stipend": "₹45k–65k/mo",
-        "ctc": "18–24 LPA",
-        "source": "AmbitionBox / Glassdoor",
-        "confidence": "high",
-    },
-    "valeo": {
-        "stipend": "₹20k–30k/mo",
-        "ctc": "6–9 LPA",
-        "source": "AmbitionBox",
-        "confidence": "high",
-    },
-    "abhibus": {
-        "stipend": "₹20k–30k/mo",
-        "ctc": "6–10 LPA",
-        "source": "AmbitionBox",
-        "confidence": "high",
-    },
-    "altera": {
-        "stipend": "₹40k–60k/mo",
-        "ctc": "16–22 LPA",
-        "source": "AmbitionBox / Glassdoor",
-        "confidence": "high",
-    },
-    "membersolutions": {
-        "stipend": "₹25k–40k/mo",
-        "ctc": "8–14 LPA",
-        "source": "AmbitionBox",
-        "confidence": "high",
-    },
-    "paytm": {
-        "stipend": "₹30k–50k/mo",
-        "ctc": "12–18 LPA",
-        "source": "AmbitionBox",
-        "confidence": "high",
-    },
-    "ola": {
-        "stipend": "₹40k–60k/mo",
-        "ctc": "14–20 LPA",
-        "source": "AmbitionBox",
-        "confidence": "high",
-    },
-    "deloitte": {
-        "stipend": "₹25k–35k/mo",
-        "ctc": "7–11 LPA",
-        "source": "AmbitionBox",
-        "confidence": "high",
-    },
-    "pwc": {
-        "stipend": "₹25k–35k/mo",
-        "ctc": "7–11 LPA",
-        "source": "AmbitionBox",
-        "confidence": "high",
-    },
-    "ey": {
-        "stipend": "₹25k–35k/mo",
-        "ctc": "6.5–10 LPA",
-        "source": "AmbitionBox",
-        "confidence": "high",
-    },
-    "kpmg": {
-        "stipend": "₹25k–35k/mo",
-        "ctc": "6.5–10 LPA",
-        "source": "AmbitionBox",
-        "confidence": "high",
-    },
-    "capgemini": {
-        "stipend": "₹15k–22k/mo",
-        "ctc": "4–7.5 LPA",
-        "source": "AmbitionBox",
-        "confidence": "high",
-    },
-    "hcl": {
-        "stipend": "₹12k–18k/mo",
-        "ctc": "3.5–6.5 LPA",
-        "source": "AmbitionBox",
-        "confidence": "high",
-    },
-    "techmahindra": {
-        "stipend": "₹12k–18k/mo",
-        "ctc": "3.5–6 LPA",
-        "source": "AmbitionBox",
-        "confidence": "high",
-    },
-    "sap": {
-        "stipend": "₹35k–50k/mo",
-        "ctc": "14–20 LPA",
-        "source": "AmbitionBox / Glassdoor",
-        "confidence": "high",
-    },
-    "dell": {
-        "stipend": "₹35k–50k/mo",
-        "ctc": "12–16 LPA",
-        "source": "AmbitionBox",
-        "confidence": "high",
-    },
-    "hp": {
-        "stipend": "₹30k–45k/mo",
-        "ctc": "10–15 LPA",
-        "source": "AmbitionBox",
-        "confidence": "high",
-    },
-    "intel": {
-        "stipend": "₹45k–60k/mo",
-        "ctc": "16–24 LPA",
-        "source": "AmbitionBox / LeetCode",
-        "confidence": "high",
-    },
-    "qualcomm": {
-        "stipend": "₹50k–70k/mo",
-        "ctc": "18–26 LPA",
-        "source": "AmbitionBox / LeetCode",
-        "confidence": "high",
-    },
-    "amd": {
-        "stipend": "₹45k–65k/mo",
-        "ctc": "16–24 LPA",
-        "source": "AmbitionBox / LeetCode",
-        "confidence": "high",
-    },
-    "nvidia": {
-        "stipend": "₹60k–90k/mo",
-        "ctc": "22–32 LPA",
-        "source": "Levels.fyi / LeetCode",
-        "confidence": "high",
-    },
-    "jpmorgan": {
-        "stipend": "₹75k–90k/mo",
-        "ctc": "20–26 LPA",
-        "source": "AmbitionBox / LeetCode",
-        "confidence": "high",
-    },
-    "barclays": {
-        "stipend": "₹50k–75k/mo",
-        "ctc": "14–20 LPA",
-        "source": "AmbitionBox",
-        "confidence": "high",
-    },
-    "bny": {
-        "stipend": "₹50k–70k/mo",
-        "ctc": "16–22 LPA",
-        "source": "AmbitionBox",
-        "confidence": "high",
-    },
-    "wellsfargo": {
-        "stipend": "₹60k–80k/mo",
-        "ctc": "18–24 LPA",
-        "source": "AmbitionBox / LeetCode",
-        "confidence": "high",
-    },
-    "americanexpress": {
-        "stipend": "₹70k–90k/mo",
-        "ctc": "18–26 LPA",
-        "source": "AmbitionBox / LeetCode",
-        "confidence": "high",
-    },
-    "target": {
-        "stipend": "₹40k–60k/mo",
-        "ctc": "14–18 LPA",
-        "source": "AmbitionBox",
-        "confidence": "high",
-    },
-    "societegenerale": {
-        "stipend": "₹35k–50k/mo",
-        "ctc": "12–16 LPA",
-        "source": "AmbitionBox",
-        "confidence": "high",
-    },
-    "siemens": {
-        "stipend": "₹25k–40k/mo",
-        "ctc": "8–12 LPA",
-        "source": "AmbitionBox",
-        "confidence": "high",
-    },
-    "bosch": {
-        "stipend": "₹25k–35k/mo",
-        "ctc": "7–10 LPA",
-        "source": "AmbitionBox",
-        "confidence": "high",
-    },
-    "honeywell": {
-        "stipend": "₹30k–45k/mo",
-        "ctc": "9–14 LPA",
-        "source": "AmbitionBox",
-        "confidence": "high",
-    },
-    "philips": {
-        "stipend": "₹30k–45k/mo",
-        "ctc": "10–15 LPA",
-        "source": "AmbitionBox",
-        "confidence": "high",
-    },
-    "ge": {
-        "stipend": "₹30k–45k/mo",
-        "ctc": "10–14 LPA",
-        "source": "AmbitionBox",
-        "confidence": "high",
-    },
-    "geaerospace": {
-        "stipend": "₹30k–45k/mo",
-        "ctc": "10–14 LPA",
-        "source": "AmbitionBox",
-        "confidence": "high",
-    },
-    "gehealthcare": {
-        "stipend": "₹30k–45k/mo",
-        "ctc": "10–14 LPA",
-        "source": "AmbitionBox",
-        "confidence": "high",
-    },
+    # --- Consulting (MBB / Tier-1 / Big 4) ---
+    "mckinsey": {"stipend": "₹1.5L–2.0L/mo", "ctc": "35–42 LPA", "source": "IIM Placement Reports", "confidence": "high"},
+    "bcg": {"stipend": "₹1.5L–2.0L/mo", "ctc": "32–40 LPA", "source": "IIM Placement Reports", "confidence": "high"},
+    "bostonconsultinggroup": {"stipend": "₹1.5L–2.0L/mo", "ctc": "32–40 LPA", "source": "IIM Placement Reports", "confidence": "high"},
+    "bain": {"stipend": "₹1.5L–2.0L/mo", "ctc": "32–40 LPA", "source": "IIM Placement Reports", "confidence": "high"},
+    "kearney": {"stipend": "₹1.25L–1.6L/mo", "ctc": "28–35 LPA", "source": "IIM Placement Reports", "confidence": "high"},
+    "alvarezandmarsal": {"stipend": "₹1.25L–1.75L/mo", "ctc": "30–38 LPA", "source": "IIM Placement Reports", "confidence": "high"},
+    "accenture": {"stipend": "₹1.0L–1.5L/mo", "ctc": "24–32 LPA", "source": "IIM Placement Reports", "confidence": "high"},
+    "deloitte": {"stipend": "₹75k–1.25L/mo", "ctc": "18–24 LPA", "source": "AmbitionBox / IIM Reports", "confidence": "high"},
+    "pwc": {"stipend": "₹75k–1.1L/mo", "ctc": "17–23 LPA", "source": "AmbitionBox / IIM Reports", "confidence": "high"},
+    "ey": {"stipend": "₹70k–1.1L/mo", "ctc": "17–23 LPA", "source": "AmbitionBox / IIM Reports", "confidence": "high"},
+    "kpmg": {"stipend": "₹70k–1.0L/mo", "ctc": "16–22 LPA", "source": "AmbitionBox / IIM Reports", "confidence": "high"},
+    "zsassociates": {"stipend": "₹75k–1.0L/mo", "ctc": "18–24 LPA", "source": "AmbitionBox", "confidence": "high"},
+    # --- BFSI / IB / Markets ---
+    "goldmansachs": {"stipend": "₹1.25L–1.75L/mo", "ctc": "28–38 LPA", "source": "IIM Placement Reports", "confidence": "high"},
+    "jpmorgan": {"stipend": "₹1.25L–1.75L/mo", "ctc": "26–36 LPA", "source": "IIM Placement Reports", "confidence": "high"},
+    "morganstanley": {"stipend": "₹1.25L–1.6L/mo", "ctc": "26–35 LPA", "source": "IIM Placement Reports", "confidence": "high"},
+    "citi": {"stipend": "₹1.0L–1.5L/mo", "ctc": "22–30 LPA", "source": "IIM Placement Reports", "confidence": "high"},
+    "citibank": {"stipend": "₹1.0L–1.5L/mo", "ctc": "22–30 LPA", "source": "IIM Placement Reports", "confidence": "high"},
+    "bankofamerica": {"stipend": "₹1.0L–1.5L/mo", "ctc": "22–30 LPA", "source": "IIM Placement Reports", "confidence": "high"},
+    "barclays": {"stipend": "₹90k–1.3L/mo", "ctc": "20–28 LPA", "source": "AmbitionBox / IIM Reports", "confidence": "high"},
+    "hsbc": {"stipend": "₹90k–1.25L/mo", "ctc": "20–26 LPA", "source": "AmbitionBox / IIM Reports", "confidence": "high"},
+    "americanexpress": {"stipend": "₹1.0L–1.4L/mo", "ctc": "22–28 LPA", "source": "AmbitionBox / IIM Reports", "confidence": "high"},
+    "icicibank": {"stipend": "₹60k–90k/mo", "ctc": "16–21 LPA", "source": "AmbitionBox / IIM Reports", "confidence": "high"},
+    "hdfcbank": {"stipend": "₹60k–90k/mo", "ctc": "15–20 LPA", "source": "AmbitionBox / IIM Reports", "confidence": "high"},
+    "axisbank": {"stipend": "₹60k–90k/mo", "ctc": "16–22 LPA", "source": "AmbitionBox / IIM Reports", "confidence": "high"},
+    "kotakmahindra": {"stipend": "₹60k–1.0L/mo", "ctc": "16–24 LPA", "source": "AmbitionBox", "confidence": "high"},
+    "bajajfinserv": {"stipend": "₹65k–1.0L/mo", "ctc": "16–22 LPA", "source": "AmbitionBox / IIM Reports", "confidence": "high"},
+    # --- FMCG / Consumer ---
+    "hul": {"stipend": "₹1.5L–2.0L/mo", "ctc": "30–36 LPA", "source": "IIM Placement Reports", "confidence": "high"},
+    "unilever": {"stipend": "₹1.5L–2.0L/mo", "ctc": "30–36 LPA", "source": "IIM Placement Reports", "confidence": "high"},
+    "pg": {"stipend": "₹1.25L–1.75L/mo", "ctc": "28–34 LPA", "source": "IIM Placement Reports", "confidence": "high"},
+    "proctergamble": {"stipend": "₹1.25L–1.75L/mo", "ctc": "28–34 LPA", "source": "IIM Placement Reports", "confidence": "high"},
+    "itc": {"stipend": "₹1.25L–1.6L/mo", "ctc": "26–32 LPA", "source": "IIM Placement Reports", "confidence": "high"},
+    "nestle": {"stipend": "₹1.0L–1.4L/mo", "ctc": "22–28 LPA", "source": "IIM Placement Reports", "confidence": "high"},
+    "mondelez": {"stipend": "₹1.1L–1.5L/mo", "ctc": "24–30 LPA", "source": "IIM Placement Reports", "confidence": "high"},
+    "marico": {"stipend": "₹1.0L–1.4L/mo", "ctc": "22–28 LPA", "source": "IIM Placement Reports", "confidence": "high"},
+    "dabur": {"stipend": "₹80k–1.2L/mo", "ctc": "18–24 LPA", "source": "AmbitionBox / IIM Reports", "confidence": "high"},
+    "asianpaints": {"stipend": "₹1.0L–1.4L/mo", "ctc": "22–28 LPA", "source": "IIM Placement Reports", "confidence": "high"},
+    "loreal": {"stipend": "₹1.0L–1.4L/mo", "ctc": "22–28 LPA", "source": "IIM Placement Reports", "confidence": "high"},
+    "pepsico": {"stipend": "₹1.0L–1.4L/mo", "ctc": "22–28 LPA", "source": "IIM Placement Reports", "confidence": "high"},
+    "cocacola": {"stipend": "₹1.0L–1.4L/mo", "ctc": "22–28 LPA", "source": "IIM Placement Reports", "confidence": "high"},
+    "reckitt": {"stipend": "₹1.0L–1.4L/mo", "ctc": "22–28 LPA", "source": "IIM Placement Reports", "confidence": "high"},
+    "titan": {"stipend": "₹80k–1.2L/mo", "ctc": "18–24 LPA", "source": "IIM Placement Reports", "confidence": "high"},
+    # --- Tech PM / E-Com / Conglomerates ---
+    "amazon": {"stipend": "₹1.0L–1.5L/mo", "ctc": "28–40 LPA", "source": "IIM Placement Reports", "confidence": "high"},
+    "google": {"stipend": "₹1.1L–1.5L/mo", "ctc": "30–42 LPA", "source": "AmbitionBox / IIM Reports", "confidence": "high"},
+    "microsoft": {"stipend": "₹1.0L–1.4L/mo", "ctc": "28–38 LPA", "source": "AmbitionBox / IIM Reports", "confidence": "high"},
+    "adobe": {"stipend": "₹1.0L–1.4L/mo", "ctc": "26–35 LPA", "source": "IIM Placement Reports", "confidence": "high"},
+    "flipkart": {"stipend": "₹1.0L–1.4L/mo", "ctc": "25–34 LPA", "source": "IIM Placement Reports", "confidence": "high"},
+    "uber": {"stipend": "₹1.0L–1.5L/mo", "ctc": "28–36 LPA", "source": "IIM Placement Reports", "confidence": "high"},
+    "swiggy": {"stipend": "₹75k–1.1L/mo", "ctc": "20–28 LPA", "source": "AmbitionBox", "confidence": "high"},
+    "zomato": {"stipend": "₹75k–1.1L/mo", "ctc": "20–28 LPA", "source": "AmbitionBox", "confidence": "high"},
+    "meesho": {"stipend": "₹75k–1.1L/mo", "ctc": "22–30 LPA", "source": "AmbitionBox", "confidence": "high"},
+    "phonepe": {"stipend": "₹75k–1.1L/mo", "ctc": "22–30 LPA", "source": "AmbitionBox", "confidence": "high"},
+    "razorpay": {"stipend": "₹60k–90k/mo", "ctc": "20–26 LPA", "source": "AmbitionBox", "confidence": "high"},
+    "cred": {"stipend": "₹75k–1.1L/mo", "ctc": "24–32 LPA", "source": "AmbitionBox", "confidence": "high"},
+    "tata": {"stipend": "₹1.0L–1.5L/mo", "ctc": "24–32 LPA", "source": "IIM Placement Reports", "confidence": "high"},
+    "adityabirla": {"stipend": "₹1.25L–1.75L/mo", "ctc": "26–34 LPA", "source": "IIM Placement Reports", "confidence": "high"},
+    "reliance": {"stipend": "₹1.0L–1.5L/mo", "ctc": "22–30 LPA", "source": "IIM Placement Reports", "confidence": "high"},
+    "mahindra": {"stipend": "₹90k–1.3L/mo", "ctc": "20–28 LPA", "source": "IIM Placement Reports", "confidence": "high"},
+    "larsentoubro": {"stipend": "₹60k–90k/mo", "ctc": "16–22 LPA", "source": "AmbitionBox", "confidence": "high"},
+    "drreddys": {"stipend": "₹80k–1.2L/mo", "ctc": "18–24 LPA", "source": "IIM Placement Reports", "confidence": "high"},
+    "cipla": {"stipend": "₹75k–1.1L/mo", "ctc": "17–23 LPA", "source": "IIM Placement Reports", "confidence": "high"},
+    "tcs": {"stipend": "₹40k–70k/mo", "ctc": "14–18 LPA", "source": "AmbitionBox", "confidence": "high"},
+    "infosys": {"stipend": "₹50k–80k/mo", "ctc": "15–20 LPA", "source": "AmbitionBox", "confidence": "high"},
+    "wipro": {"stipend": "₹45k–75k/mo", "ctc": "14–19 LPA", "source": "AmbitionBox", "confidence": "high"},
+    "cognizant": {"stipend": "₹50k–80k/mo", "ctc": "15–20 LPA", "source": "AmbitionBox", "confidence": "high"},
 }
 
 _COMPANY_STRIP_RE = re.compile(
@@ -512,19 +166,19 @@ def save_cache(path: str = paths.COMPENSATION_CACHE_PATH) -> None:
 # -----------------------------------------------------------------------------
 # 3. Gemini Google Search Grounding
 # -----------------------------------------------------------------------------
-_GEMINI_PROMPT_TEMPLATE = """You are an expert on tech internship stipends and starting software engineer CTCs in India.
-Task: Search the web to find the real reported internship stipend and entry-level full-time CTC for this company and role in India.
+_GEMINI_PROMPT_TEMPLATE = """You are an expert on MBA summer internship stipends and post-MBA Management Trainee / entry-level CTCs at Indian B-schools (IIMs).
+Task: Search the web to find the real reported MBA summer internship stipend (monthly) and post-MBA CTC for this company and role in India.
 Company: {company}
 Role: {title}
-Category: {category}
+Domain: {category}
 
-Sources to look for: AmbitionBox, Glassdoor India, Levels.fyi, LeetCode India Compensation threads.
+Sources to look for: AmbitionBox, Glassdoor India, InsideIIM, IIM placement reports.
 
 Return ONLY a valid JSON object in this exact schema without any explanation or markdown formatting:
 {{
   "stipend": "₹.../mo or ₹...k/mo (or null if not found)",
   "ctc": "... LPA (or null if not found)",
-  "source": "AmbitionBox / Glassdoor / Levels.fyi / LeetCode",
+  "source": "AmbitionBox / Glassdoor / InsideIIM",
   "confidence": "high / medium / low"
 }}
 """
